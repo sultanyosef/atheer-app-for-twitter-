@@ -88,7 +88,7 @@ function initializeFirebase() {
 function authErrorKey(error) {
   const code = error?.code || '';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'auth.cancelled';
-  if (code === 'auth/popup-blocked') return 'auth.popupBlocked';
+  if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') return 'auth.popupBlocked';
   if (code === 'auth/network-request-failed') return 'auth.networkError';
   if (code === 'auth/unauthorized-domain') return 'auth.originError';
   return 'auth.firebaseError';
@@ -101,14 +101,29 @@ async function signIn() {
   try {
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    // Redirect avoids the popup helper, which is blocked in some embedded previews.
-    await state.auth.signInWithRedirect(provider);
+    // Use a popup on the deployed Render site, with redirect as a fallback.
+    try {
+      await state.auth.signInWithPopup(provider);
+    } catch (error) {
+      if (error?.code !== 'auth/popup-blocked' && error?.code !== 'auth/operation-not-supported-in-this-environment') throw error;
+      await state.auth.signInWithRedirect(provider);
+    }
   } catch (error) {
     console.error('Firebase sign-in failed:', error);
     showAuthMessage(t(authErrorKey(error)));
     showToast(authErrorKey(error));
   } finally {
     if (button) button.disabled = false;
+  }
+}
+
+async function resolveRedirectSignIn() {
+  try {
+    await state.auth.getRedirectResult();
+  } catch (error) {
+    console.error('Firebase redirect sign-in failed:', error);
+    showAuthMessage(t(authErrorKey(error)));
+    showToast(authErrorKey(error));
   }
 }
 
@@ -631,7 +646,7 @@ async function boot() {
   bindEvents();
   try {
     initializeFirebase();
-    // Firebase restores an existing redirect session through the auth state listener.
+    await resolveRedirectSignIn();
     state.auth.onAuthStateChanged((user) => { void handleAuthState(user); });
   } catch (error) {
     console.error('Firebase initialization failed:', error);
