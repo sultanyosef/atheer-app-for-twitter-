@@ -16,28 +16,70 @@
     <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
     <div class="auth-card">
       <div class="auth-brand" aria-hidden="true">أ</div>
-      <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
-      <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
-      <p class="auth-lead" data-i18n="auth.welcomeText">سجّل دخولك لتشارك أفكارك، مقالاتك ولحظاتك في مساحة واحدة.</p>
-      <button class="auth-google-button" id="welcomeGoogleButton" type="button">
-        <span class="google-glyph" aria-hidden="true">G</span>
-        <span data-i18n="auth.continueGoogle">المتابعة باستخدام Google</span>
-      </button>
-      <p class="auth-note" data-i18n="auth.loginToContinue">سجّل الدخول أولاً للمتابعة واستخدام أثير.</p>
-      <p class="auth-note" data-i18n="auth.privacyNote">يمكنك إضافة كلمة مرور اختيارية لاحقاً، وتسجيل الخروج في أي وقت.</p>
+
+      <div class="auth-view" id="authWelcomeView">
+        <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
+        <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
+        <p class="auth-lead" data-i18n="auth.welcomeText">أنشئ حسابك في ثوانٍ وابدأ مشاركة أفكارك ولحظاتك.</p>
+        <button class="auth-google-button" id="welcomeGoogleButton" type="button">
+          <span class="google-glyph" aria-hidden="true">G</span>
+          <span data-i18n="auth.continueGoogle">التسجيل باستخدام Google</span>
+        </button>
+        <div class="auth-divider"><span data-i18n="auth.orContinue">أو</span></div>
+        <button class="auth-secondary-button" id="openLoginButton" type="button" data-i18n="auth.haveAccount">لدي حساب بالفعل</button>
+        <p class="auth-note" data-i18n="auth.privacyNote">بعد التسجيل ستختار اسم مستخدم وكلمة مرور للدخول لاحقاً.</p>
+      </div>
+
+      <div class="auth-view" id="authLoginView" hidden>
+        <button class="auth-back-button" id="backToWelcomeButton" type="button" data-i18n="auth.backToWelcome">العودة</button>
+        <p class="eyebrow" data-i18n="auth.loginEyebrow">مرحباً بعودتك</p>
+        <h1 data-i18n="auth.loginTitle">تسجيل الدخول</h1>
+        <p class="auth-lead" data-i18n="auth.loginText">أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للمتابعة.</p>
+        <form class="credentials-form" id="credentialsLoginForm">
+          <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
+          <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
+          <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
+          <div class="password-field">
+            <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <button class="primary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
+          <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
+        </form>
+      </div>
+
+      <div class="auth-view" id="authSetupView" hidden>
+        <p class="eyebrow" data-i18n="auth.setupEyebrow">خطوة أخيرة</p>
+        <h1 data-i18n="auth.setupTitle">أنشئ بيانات دخولك</h1>
+        <p class="auth-lead" data-i18n="auth.setupText">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
+        <form class="credentials-form setup-form" id="accountSetupAuthForm" data-requires-auth>
+          <label for="authAccountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
+          <input id="authAccountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
+          <label for="authAccountPassword" data-i18n="account.passwordLabel">كلمة المرور</label>
+          <div class="password-field">
+            <input id="authAccountPassword" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <label for="authAccountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+          <div class="password-field">
+            <input id="authAccountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <button class="primary-button full-button" type="submit" data-i18n="auth.continueToApp">المتابعة إلى أثير</button>
+        </form>
+        <button class="text-button auth-signout-button" id="authSetupSignOutButton" type="button" data-i18n="auth.useAnotherAccount">استخدام حساب Google آخر</button>
+      </div>
+
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
-      <div class="auth-divider"><span data-i18n="auth.orContinue">أو استخدم بيانات الدخول</span></div>
-      <form class="credentials-form" id="credentialsLoginForm">
-        <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
-        <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
-        <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
-        <div class="password-field">
-          <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
-          <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
-        </div>
-        <button class="secondary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
-        <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
-      </form>
     </div>
   </section>
 
@@ -163,12 +205,18 @@
             <label for="accountPassword" data-i18n="account.passwordLabel">كلمة مرور جديدة</label>
             <div class="password-field">
               <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
-              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+                <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+                <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+              </button>
             </div>
             <label for="accountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
             <div class="password-field">
               <input id="accountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
-              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+                <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+                <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+              </button>
             </div>
             <button class="primary-button align-start" type="submit" data-i18n="account.save">حفظ بيانات الدخول</button>
           </form>
