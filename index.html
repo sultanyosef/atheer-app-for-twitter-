@@ -1,157 +1,154 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="fNq7ZAaKTW3G7jot76HpxdpZGxvkT7mriY3o6gIcyLg" />
-  <title>أثير | منصة تواصل اجتماعي</title>
-  <meta name="description" content="أثير (Atheer) منصة تواصل اجتماعي لمشاركة المنشورات والتعليقات والتفاعل المباشر." />
-  <link rel="canonical" href="https://atheer.gleeze.com/" />
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    .password-field-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .password-field-wrap input {
-      flex: 1;
-    }
-    .toggle-pass-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: inherit;
-      cursor: pointer;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-    .link-button {
-      background: none;
-      border: none;
-      color: #38bdf8;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 4px 0;
-      font-size: 0.9rem;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07131b">
+  <title>أثير — منصتك الاجتماعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <section class="auth-screen" id="authScreen" aria-labelledby="welcomeTitle">
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+    <div class="auth-orbit auth-orbit-one" aria-hidden="true"></div>
+    <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
     <div class="auth-card">
       <div class="auth-brand" aria-hidden="true">أ</div>
-      <h1 id="welcomeTitle">أثير</h1>
-      <p class="auth-lead">شارك أفكارك وتفاعل مع مجتمعك.</p>
-      <div class="auth-actions">
-        <button type="button" class="primary-button" id="welcomeGoogleButton">المتابعة باستخدام Google</button>
-        <button type="button" class="ghost-button" id="guestExploreButton">تصفح كزائر</button>
-      </div>
+      <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
+      <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
+      <p class="auth-lead" data-i18n="auth.welcomeText">سجّل دخولك لتشارك أفكارك، مقالاتك ولحظاتك في مساحة واحدة.</p>
+      <button class="auth-google-button" id="welcomeGoogleButton" type="button">
+        <span class="google-glyph" aria-hidden="true">G</span>
+        <span data-i18n="auth.continueGoogle">المتابعة باستخدام Google</span>
+      </button>
+      <p class="auth-note" data-i18n="auth.loginToContinue">سجّل الدخول أولاً للمتابعة واستخدام أثير.</p>
+      <p class="auth-note" data-i18n="auth.privacyNote">لن نطلب منك كلمة مرور، ويمكنك تسجيل الخروج في أي وقت.</p>
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
-    </div>
-  </section>
-
-  <section class="auth-screen" id="accountSetupOverlay" aria-labelledby="setupTitle" hidden>
-    <div class="auth-card">
-      <div class="auth-brand" aria-hidden="true">أ</div>
-      <h2 id="setupTitle">إكمال إعداد الحساب</h2>
-      <p class="auth-lead" id="setupGoogleInfo">تم تسجيل الدخول بحساب Google بنجاح.</p>
-
-      <form class="panel-form" id="accountSetupForm" novalidate>
-        <label for="setupDisplayNameInput">الاسم</label>
-        <input id="setupDisplayNameInput" type="text" required />
-
-        <label for="setupUsernameInput">اسم المستخدم</label>
-        <input id="setupUsernameInput" type="text" autocomplete="username" required />
-
-        <label for="setupPasswordInput">كلمة المرور</label>
-        <div class="password-field-wrap">
-          <input id="setupPasswordInput" type="password" autocomplete="new-password" required />
-          <button type="button" class="toggle-pass-btn" data-toggle-password="setupPasswordInput">إظهار</button>
-        </div>
-
-        <label for="setupConfirmPasswordInput">تأكيد كلمة المرور</label>
-        <div class="password-field-wrap">
-          <input id="setupConfirmPasswordInput" type="password" autocomplete="new-password" required />
-          <button type="button" class="toggle-pass-btn" data-toggle-password="setupConfirmPasswordInput">إظهار</button>
-        </div>
-
-        <div>
-          <button type="button" class="link-button" id="forgotPasswordBtn">نسيت كلمة المرور؟</button>
-        </div>
-
-        <div class="auth-error" id="setupError" role="status" aria-live="polite" hidden></div>
-        <button class="primary-button" type="submit" id="saveAccountSetupBtn">حفظ</button>
-      </form>
     </div>
   </section>
 
   <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
-      <div class="brand-row">
-        <span class="brand-badge">أ</span>
-        <strong>أثير</strong>
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">أ</div>
+        <div>
+          <p class="eyebrow" data-i18n="app.eyebrow">مساحتك اليومية</p>
+          <h1 data-i18n="app.name">أثير</h1>
+        </div>
       </div>
-      <div class="auth-status-box">
-        <span id="googleAuthStatus">غير متصل بحساب Google</span>
-        <button type="button" class="ghost-button" id="googleSignInButton">
-          <span id="googleAuthActionText">المتابعة باستخدام Google</span>
-        </button>
+      <div class="topbar-actions">
+        <button class="profile-button" id="openProfileButton" type="button" data-i18n="nav.profile">الملف الشخصي</button>
       </div>
     </header>
 
-    <main class="workspace-grid">
-      <aside class="profile-panel">
-        <h2 id="profileNameDisplay">مستخدم أثير</h2>
-        <p id="profileUsernameDisplay">@atheer_user</p>
-        <p id="profileBioDisplay"></p>
+    <nav class="tab-bar" aria-label="التنقل الرئيسي">
+      <button class="tab-button active" type="button" data-tab="posts" data-i18n="nav.posts">المنشورات</button>
+      <button class="tab-button" type="button" data-tab="articles" data-i18n="nav.articles">المقالات</button>
+      <button class="tab-button" type="button" data-tab="videos" data-i18n="nav.videos">الفيديوهات</button>
+      <button class="tab-button" type="button" data-tab="live" data-i18n="nav.live">البث المباشر</button>
+      <button class="tab-button" type="button" data-tab="logs" data-i18n="nav.logs">السجلات</button>
+    </nav>
 
-        <form class="panel-form" id="profileForm">
-          <label for="profileNameInput">الاسم</label>
-          <input id="profileNameInput" type="text" />
+    <aside class="auth-guard" id="authGuard" hidden role="status">
+      <div>
+        <strong data-i18n="auth.guestTitle">أنت تتصفح كزائر</strong>
+        <p data-i18n="auth.guestRestriction">سجّل الدخول لتتمكن من النشر والتعليق والبث المباشر.</p>
+      </div>
+      <button class="guard-button" id="authGuardButton" type="button" data-i18n="auth.signIn">تسجيل الدخول بحساب Google</button>
+    </aside>
 
-          <label for="profileUsernameInput">اسم المستخدم</label>
-          <input id="profileUsernameInput" type="text" />
-
-          <label for="profileBioInput">النبذة</label>
-          <textarea id="profileBioInput" rows="2"></textarea>
-
-          <button type="submit" class="primary-button">حفظ الملف الشخصي</button>
-        </form>
-      </aside>
-
-      <section class="feed-panel">
-        <div class="auth-guard" id="authGuardBanner" hidden>
-          <p>سجّل الدخول بحساب Google للنشر والتعليق.</p>
-          <button type="button" class="primary-button" id="authGuardButton">المتابعة باستخدام Google</button>
+    <main>
+      <section class="content-section active" id="postsSection" data-section="posts">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker" data-i18n="posts.kicker">مساحتك</p>
+            <h2 data-i18n="posts.title">ما الجديد لديك؟</h2>
+          </div>
+          <span class="live-dot" aria-hidden="true"></span>
         </div>
-
-        <form class="compose-form" id="postForm" hidden>
-          <textarea id="postContentInput" rows="3" placeholder="بماذا تفكر الآن؟" required></textarea>
-          <button type="submit" class="primary-button">نشر</button>
+        <form class="composer" id="postForm" data-requires-auth>
+          <div class="avatar avatar-large" id="composerAvatar">أ</div>
+          <div class="composer-fields">
+            <label class="sr-only" for="postInput" data-i18n="posts.inputLabel">اكتب منشوراً</label>
+            <textarea id="postInput" maxlength="500" placeholder="شارك فكرة أو لحظة..." data-i18n-placeholder="posts.inputPlaceholder"></textarea>
+            <div class="composer-footer">
+              <span class="counter" id="postCounter">0/500</span>
+              <button class="primary-button" type="submit" data-i18n="actions.publish">نشر المنشور</button>
+            </div>
+          </div>
         </form>
+        <div class="feed" id="postsFeed"></div>
+        <div class="empty-state" id="postsEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3 data-i18n="posts.emptyTitle">لا توجد منشورات بعد</h3>
+          <p data-i18n="posts.emptyText">ابدأ الحديث بفكرة صغيرة.</p>
+        </div>
+      </section>
 
-        <div class="posts-feed" id="postsFeed"></div>
+      <section class="content-section" id="articlesSection" data-section="articles">
+        <div class="section-heading">
+          <div><p class="section-kicker" data-i18n="articles.kicker">قراءة عميقة</p><h2 data-i18n="articles.title">مقالات المجتمع</h2></div>
+        </div>
+        <form class="panel-form" id="articleForm" data-requires-auth>
+          <label for="articleTitle" data-i18n="articles.titleLabel">عنوان المقال</label>
+          <input id="articleTitle" maxlength="100" placeholder="عنوان واضح وجذاب" data-i18n-placeholder="articles.titlePlaceholder">
+          <label for="articleContent" data-i18n="articles.contentLabel">محتوى المقال</label>
+          <textarea id="articleContent" maxlength="3000" placeholder="اكتب تجربتك أو معرفتك هنا..." data-i18n-placeholder="articles.contentPlaceholder"></textarea>
+          <button class="primary-button align-start" type="submit" data-i18n="actions.publishArticle">نشر المقال</button>
+        </form>
+        <div class="feed" id="articlesFeed"></div>
+        <div class="empty-state" id="articlesEmpty" hidden><div class="empty-icon" aria-hidden="true">▤</div><h3 data-i18n="articles.emptyTitle">لا توجد مقالات</h3><p data-i18n="articles.emptyText">حوّل خبرتك إلى قصة مفيدة.</p></div>
+      </section>
+
+      <section class="content-section" id="videosSection" data-section="videos">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="videos.kicker">شاهد وشارك</p><h2 data-i18n="videos.title">مقاطع الفيديو</h2></div></div>
+        <form class="panel-form" id="videoForm" data-requires-auth>
+          <label for="videoTitle" data-i18n="videos.titleLabel">عنوان الفيديو</label>
+          <input id="videoTitle" maxlength="120" placeholder="ما الذي سيشاهده الناس؟" data-i18n-placeholder="videos.titlePlaceholder">
+          <label for="videoUrl" data-i18n="videos.urlLabel">رابط الفيديو</label>
+          <input id="videoUrl" type="url" placeholder="https://..." data-i18n-placeholder="videos.urlPlaceholder">
+          <button class="primary-button align-start" type="submit" data-i18n="actions.publishVideo">إضافة الفيديو</button>
+        </form>
+        <div class="feed" id="videosFeed"></div>
+        <div class="empty-state" id="videosEmpty" hidden><div class="empty-icon" aria-hidden="true">▷</div><h3 data-i18n="videos.emptyTitle">لا توجد فيديوهات</h3><p data-i18n="videos.emptyText">أضف رابطاً لمقطع يستحق المشاهدة.</p></div>
+      </section>
+
+      <section class="content-section" id="liveSection" data-section="live">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="live.kicker">حضورك الآن</p><h2 data-i18n="live.title">استوديو البث</h2></div></div>
+        <div class="live-card">
+          <div class="camera-toolbar"><label for="cameraSelect" data-i18n="live.cameraLabel">مصدر الكاميرا</label><select id="cameraSelect" data-requires-auth><option value="" data-i18n="live.defaultCamera">الكاميرا الافتراضية</option></select></div>
+          <div class="preview-frame"><video id="liveVideo" autoplay muted playsinline></video><div class="preview-placeholder" id="previewPlaceholder"><span class="camera-glyph" aria-hidden="true">◉</span><span data-i18n="live.previewHint">فعّل الكاميرا لمعاينة البث</span></div><span class="live-badge" id="liveBadge" hidden data-i18n="live.onAir">مباشر الآن</span></div>
+          <div class="live-controls"><button class="danger-button" id="liveToggle" type="button" data-requires-auth data-i18n="live.start">بدء البث</button><button class="secondary-button" id="cameraStop" type="button" data-requires-auth data-i18n="live.stopCamera">إيقاف الكاميرا</button></div>
+          <p class="helper-text" id="liveStatus" data-i18n="live.ready">جاهز للبث. سيُحفظ التسجيل في السجلات عند الإنهاء.</p>
+        </div>
+      </section>
+
+      <section class="content-section" id="logsSection" data-section="logs">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="logs.kicker">ذكرياتك</p><h2 data-i18n="logs.title">سجلات البث</h2></div></div>
+        <div class="feed" id="logsFeed"></div>
+        <div class="empty-state" id="logsEmpty" hidden><div class="empty-icon" aria-hidden="true">◷</div><h3 data-i18n="logs.emptyTitle">السجل فارغ</h3><p data-i18n="logs.emptyText">ستظهر تسجيلاتك هنا بعد إنهاء بث مباشر.</p></div>
+      </section>
+
+      <section class="content-section" id="profileSection" data-section="profile">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="profile.kicker">هويتك الرقمية</p><h2 data-i18n="profile.title">الملف الشخصي</h2></div></div>
+        <div class="profile-card">
+          <div class="profile-summary"><div class="avatar avatar-profile" id="profileAvatar">أ</div><div><h3 id="profileName">مستخدم أثير</h3><p id="profileHandle">@atheer_user</p></div></div>
+          <p class="profile-bio" id="profileBio"></p><a class="profile-link" id="profileLink" href="#" target="_blank" rel="noopener" hidden></a>
+          <p class="auth-status" id="googleAuthStatus" role="status"></p>
+        </div>
+        <form class="panel-form" id="profileForm">
+          <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
+          <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
+          <label for="profileBioInput" data-i18n="profile.bioLabel">النبذة</label><textarea id="profileBioInput" maxlength="240" data-i18n-placeholder="profile.bioPlaceholder"></textarea>
+          <label for="profileLinkInput" data-i18n="profile.linkLabel">رابطك الشخصي</label><input id="profileLinkInput" type="url" placeholder="https://example.com" data-i18n-placeholder="profile.linkPlaceholder">
+          <label for="avatarInput" class="upload-label" data-i18n="profile.avatarLabel">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit" data-i18n="actions.save">حفظ التعديلات</button>
+        </form>
       </section>
     </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
-
-  <aside class="comments-drawer" id="commentsDrawer" hidden>
-    <div class="drawer-header">
-      <h3>التعليقات</h3>
-      <button type="button" class="ghost-button" id="closeCommentsBtn">إغلاق</button>
-    </div>
-    <div class="comments-list" id="commentsList"></div>
-    <form class="comment-form" id="commentForm">
-      <input id="commentInput" type="text" placeholder="اكتب تعليقاً..." required />
-      <button type="submit" class="primary-button">إرسال</button>
-    </form>
-  </aside>
-
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
   <script type="module" src="main.js"></script>
 </body>
 </html>
