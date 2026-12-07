@@ -96,13 +96,20 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
 
   async function saveAccountCredentials(event) {
     event.preventDefault();
-    if (!requireAuthentication()) return;
+    const currentUser = state.auth?.currentUser || state.user;
+    if (!currentUser) {
+      requireAuthentication();
+      return;
+    }
+    // Firebase may refresh the user object while returning from Google. Always use
+    // the current user so the setup button works after the redirect as well.
+    state.user = currentUser;
     const form = event.currentTarget;
     const fields = fieldsFor(form);
     const username = fields.username?.value.trim() || '';
     const password = fields.password?.value || '';
     const confirmation = fields.confirmation?.value || '';
-    const hasPasswordProvider = state.user.providerData?.some((provider) => provider.providerId === 'password');
+    const hasPasswordProvider = currentUser.providerData?.some((provider) => provider.providerId === 'password');
     if (!validUsername(username)) return showToast('errors.invalidUsername');
     if (!hasPasswordProvider && !password) return showToast('account.passwordRequired');
     if (password && password.length < 6) return showToast('errors.weakPassword');
@@ -112,29 +119,53 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     state.accountSetupInProgress = true;
     try {
       if (password) {
-        if (hasPasswordProvider) await state.user.updatePassword(password);
-        else await state.user.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(state.user.email, password));
+        if (hasPasswordProvider) {
+          await currentUser.updatePassword(password);
+        } else {
+          try {
+            await currentUser.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(currentUser.email, password));
+          } catch (linkError) {
+            // A previous click may have linked the password before Firestore
+            // finished. Treat that state as success and continue saving the name.
+            if (linkError?.code !== 'auth/provider-already-linked') throw linkError;
+          }
+        }
       }
       const key = usernameKey(username);
-      const userReference = state.db.collection('users').doc(state.user.uid);
+      const userReference = state.db.collection('users').doc(currentUser.uid);
       const usernameReference = state.db.collection('usernames').doc(key);
       const previousKey = usernameKey(state.profile?.username);
-      await state.db.runTransaction(async (transaction) => {
-        const existing = await transaction.get(usernameReference);
-        if (existing.exists && existing.data()?.uid !== state.user.uid) throw new Error('username_taken');
-        if (previousKey && previousKey !== key) transaction.delete(state.db.collection('usernames').doc(previousKey));
-        transaction.set(usernameReference, { uid: state.user.uid, email: state.user.email || '', username, usernameLower: key, updatedAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        transaction.set(userReference, { username, usernameLower: key, email: state.user.email || '' }, { merge: true });
-      });
+      try {
+        await state.db.runTransaction(async (transaction) => {
+          const existing = await transaction.get(usernameReference);
+          if (existing.exists && existing.data()?.uid !== currentUser.uid) throw new Error('username_taken');
+          if (previousKey && previousKey !== key) transaction.delete(state.db.collection('usernames').doc(previousKey));
+          transaction.set(usernameReference, { uid: currentUser.uid, email: currentUser.email || '', username, usernameLower: key, updatedAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          transaction.set(userReference, { username, usernameLower: key, email: currentUser.email || '' }, { merge: true });
+        });
+      } catch (aliasError) {
+        // Some Firebase projects do not yet allow the optional username alias
+        // collection. Keep the account usable by saving the profile directly.
+        if (aliasError?.message === 'username_taken') throw aliasError;
+        console.warn('Username alias could not be saved; keeping the profile username:', aliasError);
+        await userReference.set({ username, usernameLower: key, email: currentUser.email || '' }, { merge: true });
+      }
       state.profile = { ...state.profile, username };
       renderProfile();
       if (fields.password) fields.password.value = '';
       if (fields.confirmation) fields.confirmation.value = '';
       showToast(form.id === 'accountSetupAuthForm' ? 'auth.setupComplete' : 'account.saved');
-      if (form.id === 'accountSetupAuthForm') onAccountReady?.();
+      if (form.id === 'accountSetupAuthForm') {
+        // Leave the guard before switching screens so a pending auth callback
+        // cannot immediately reopen the setup view.
+        state.accountSetupInProgress = false;
+        await onAccountReady?.();
+      }
     } catch (error) {
       console.error('Could not save account credentials:', error);
-      showToast(credentialErrorKey(error));
+      const key = credentialErrorKey(error);
+      showAuthMessage(t(key));
+      showToast(key);
     } finally {
       state.accountSetupInProgress = false;
       if (button) button.disabled = false;
