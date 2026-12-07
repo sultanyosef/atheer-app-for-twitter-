@@ -18,6 +18,7 @@ const state = {
   auth: null,
   db: null,
   storage: null,
+  accountSetupInProgress: false,
   unsubscribers: []
 };
 
@@ -32,12 +33,6 @@ const t = (key, values) => {
   const fallback = readCatalogValue(key) || fallbackMessages[key];
   return interpolate(fallback || key, values);
 };
-
-async function loadFallbackCatalog() {
-  try { const response = await fetch('./locales/ar.json', { cache: 'no-store' }); if (response.ok) fallbackCatalog = await response.json(); }
-  catch (error) { console.warn('Arabic fallback catalog is unavailable:', error); }
-}
-void loadFallbackCatalog();
 
 const byId = (id) => document.getElementById(id);
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -309,6 +304,7 @@ async function loadProfile(user) {
 
 async function handleAuthState(user) {
   if (!user) {
+    if (state.accountSetupInProgress) return;
     stopSubscriptions();
     stopCamera();
     state.user = null;
@@ -320,7 +316,9 @@ async function handleAuthState(user) {
     return;
   }
   state.user = user;
+  if (state.accountSetupInProgress) return;
   await loadProfile(user);
+  if (state.accountSetupInProgress || state.user?.uid !== user.uid) return;
   if (!state.profile?.username) {
     setWorkspaceAccess(false);
     showAuthView('setup');
