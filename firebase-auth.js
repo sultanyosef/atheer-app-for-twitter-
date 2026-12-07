@@ -1,18 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
 
-const GOOGLE_CLIENT_ID = '221470112197-060q74bci2nqsce3es5gchrbiqb49kqb.apps.googleusercontent.com';
-
-function redirectUri() {
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return 'http://localhost:5500';
-  if (window.location.hostname === 'atheer.gleeze.com') return 'https://atheer.gleeze.com';
-  return window.location.origin;
-}
-
-function clearOAuthResponse() {
-  if (!window.location.hash) return;
-  window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
-}
-
 export function initializeFirebase(state) {
   if (!window.firebase?.initializeApp) throw new Error('firebase_missing');
   if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
@@ -32,7 +19,7 @@ export async function keepAuthSession(state) {
 export function authErrorKey(error) {
   const code = error?.code || error?.message || '';
   if (code === 'auth/invalid-api-key' || code === 'auth/invalid-app-credential' || code === 'auth/invalid-configuration') return 'auth.config';
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'access_denied') return 'auth.cancelled';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'auth.cancelled';
   if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') return 'auth.popupBlocked';
   if (code === 'auth/network-request-failed' || code === 'network') return 'auth.networkError';
   if (code === 'auth/unauthorized-domain' || code === 'redirect_uri_mismatch' || code === 'origin_mismatch') return 'auth.originError';
@@ -44,59 +31,40 @@ export function authErrorKey(error) {
   return 'auth.firebaseError';
 }
 
-function setButtonBusy(button, busy) {
-  if (button) button.disabled = busy;
-}
-
-function startGoogleOAuthRedirect() {
-  const params = new URLSearchParams({
-    client_id: GOOGLE_CLIENT_ID,
-    redirect_uri: redirectUri(),
-    response_type: 'token',
-    scope: 'openid profile email',
-    include_granted_scopes: 'true',
-    prompt: 'select_account'
+function setGoogleButtonsBusy(busy, byId) {
+  ['welcomeGoogleButton', 'authGuardButton'].forEach((id) => {
+    const button = byId(id);
+    if (button) button.disabled = busy;
   });
-  window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
 }
 
 export async function signIn(state, t, byId, showAuthMessage, showToast) {
-  const button = byId('welcomeGoogleButton');
-  setButtonBusy(button, true);
+  if (!state.auth) {
+    showAuthMessage(t('auth.firebaseMissing'));
+    return;
+  }
+  setGoogleButtonsBusy(true, byId);
   showAuthMessage(t('auth.connecting'));
   try {
-    // Direct OAuth returns to the current page and avoids the Firebase popup
-    // helper, which is blocked by some iframe CSP policies.
-    startGoogleOAuthRedirect();
+    const provider = new window.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    // Firebase owns this OAuth flow; no custom Google client or redirect URL is used.
+    await state.auth.signInWithPopup(provider);
+    showAuthMessage('');
   } catch (error) {
-    console.error('Google redirect could not start:', error);
-    showAuthMessage(t(authErrorKey(error)));
-    showToast(authErrorKey(error));
-    setButtonBusy(button, false);
+    console.error('Firebase Google popup sign-in failed:', error);
+    const key = authErrorKey(error);
+    showAuthMessage(t(key));
+    showToast(key);
+  } finally {
+    setGoogleButtonsBusy(false, byId);
   }
 }
 
-export async function resolveRedirectSignIn(state, t, showAuthMessage, showToast) {
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  const accessToken = hash.get('access_token');
-  const error = hash.get('error');
-  if (!accessToken && !error) return;
-  clearOAuthResponse();
-  if (error) {
-    const mapped = authErrorKey(error);
-    showAuthMessage(t(mapped));
-    showToast(mapped);
-    return;
-  }
-  try {
-    const provider = new window.firebase.auth.GoogleAuthProvider();
-    const credential = provider.credential(null, accessToken);
-    await state.auth.signInWithCredential(credential);
-  } catch (signInError) {
-    console.error('Google credential sign-in failed:', signInError);
-    const mapped = authErrorKey(signInError);
-    showAuthMessage(t(mapped));
-    showToast(mapped);
+// Compatibility for cached older main.js files. The current flow has no hash callback.
+export async function resolveRedirectSignIn() {
+  if (window.location.hash) {
+    window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
   }
 }
 
