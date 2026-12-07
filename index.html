@@ -24,8 +24,20 @@
         <span data-i18n="auth.continueGoogle">المتابعة باستخدام Google</span>
       </button>
       <p class="auth-note" data-i18n="auth.loginToContinue">سجّل الدخول أولاً للمتابعة واستخدام أثير.</p>
-      <p class="auth-note" data-i18n="auth.privacyNote">لن نطلب منك كلمة مرور، ويمكنك تسجيل الخروج في أي وقت.</p>
+      <p class="auth-note" data-i18n="auth.privacyNote">يمكنك إضافة كلمة مرور اختيارية لاحقاً، وتسجيل الخروج في أي وقت.</p>
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
+      <div class="auth-divider"><span data-i18n="auth.orContinue">أو استخدم بيانات الدخول</span></div>
+      <form class="credentials-form" id="credentialsLoginForm">
+        <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
+        <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
+        <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
+        <div class="password-field">
+          <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
+          <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
+        </div>
+        <button class="secondary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
+        <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
+      </form>
     </div>
   </section>
 
@@ -138,6 +150,32 @@
           <p class="profile-bio" id="profileBio"></p><a class="profile-link" id="profileLink" href="#" target="_blank" rel="noopener" hidden></a>
           <p class="auth-status" id="googleAuthStatus" role="status"></p>
           <button class="secondary-button" id="logoutButton" type="button" data-i18n="auth.signOut">تسجيل الخروج من Google</button>
+        </div>
+        <div class="profile-card account-security-card">
+          <div class="account-heading">
+            <div><p class="section-kicker" data-i18n="account.kicker">دخولك الخاص</p><h3 data-i18n="account.title">اسم مستخدم وكلمة مرور</h3></div>
+            <span class="security-mark" aria-hidden="true">✓</span>
+          </div>
+          <p class="helper-text account-intro" data-i18n="account.description">أنشئ بيانات دخول إضافية بجانب Google لتستخدمها لاحقاً.</p>
+          <form class="panel-form embedded-form" id="accountSetupForm">
+            <label for="accountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
+            <input id="accountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
+            <label for="accountPassword" data-i18n="account.passwordLabel">كلمة مرور جديدة</label>
+            <div class="password-field">
+              <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
+            </div>
+            <label for="accountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+            <div class="password-field">
+              <input id="accountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور" data-i18n="auth.showPassword">إظهار</button>
+            </div>
+            <button class="primary-button align-start" type="submit" data-i18n="account.save">حفظ بيانات الدخول</button>
+          </form>
+          <p class="auth-status" id="accountSetupStatus" role="status"></p>
+          <div class="account-actions">
+            <button class="secondary-button" id="deleteAccountButton" type="button" data-i18n="account.delete">حذف الحساب نهائياً</button>
+          </div>
         </div>
         <form class="panel-form" id="profileForm">
           <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
