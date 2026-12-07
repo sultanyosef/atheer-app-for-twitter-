@@ -4,43 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07131b">
-  <meta name="google-site-verification" content="fNq7ZAaKTW3G7jot76HpxdpZGxvkT7mriY3o6gIcyLg">
-  <meta name="description" content="أثير — منصتك الاجتماعية لمشاركة الأفكار والمقالات والفيديوهات والبث المباشر.">
-  <link rel="canonical" href="https://atheer.gleeze.com/">
   <title>أثير — منصتك الاجتماعية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .password-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .password-row input {
-      flex: 1;
-    }
-    .toggle-password-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .forgot-password-btn {
-      background: none;
-      border: none;
-      color: #38bdf8;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 4px 0;
-      text-align: start;
-      width: fit-content;
-    }
-  </style>
 </head>
 <body>
   <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
@@ -169,51 +137,23 @@
           <div class="profile-summary"><div class="avatar avatar-profile" id="profileAvatar">أ</div><div><h3 id="profileName">مستخدم أثير</h3><p id="profileHandle">@atheer_user</p></div></div>
           <p class="profile-bio" id="profileBio"></p><a class="profile-link" id="profileLink" href="#" target="_blank" rel="noopener" hidden></a>
           <p class="auth-status" id="googleAuthStatus" role="status"></p>
+          <button class="secondary-button" id="logoutButton" type="button" data-i18n="auth.signOut">تسجيل الخروج من Google</button>
         </div>
         <form class="panel-form" id="profileForm">
           <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
           <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
           <label for="profileBioInput" data-i18n="profile.bioLabel">النبذة</label><textarea id="profileBioInput" maxlength="240" data-i18n-placeholder="profile.bioPlaceholder"></textarea>
           <label for="profileLinkInput" data-i18n="profile.linkLabel">رابطك الشخصي</label><input id="profileLinkInput" type="url" placeholder="https://example.com" data-i18n-placeholder="profile.linkPlaceholder">
-          <label for="profilePasswordInput">كلمة المرور</label>
-          <div class="password-row">
-            <input id="profilePasswordInput" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور">
-            <button class="toggle-password-btn" id="togglePasswordBtn" type="button">إظهار</button>
-          </div>
-          <button class="forgot-password-btn" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
           <label for="avatarInput" class="upload-label" data-i18n="profile.avatarLabel">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit" data-i18n="actions.save">حفظ التعديلات</button>
         </form>
       </section>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script type="module" src="main.js"></script>
-  <script type="module">
-    const toggleBtn = document.getElementById("togglePasswordBtn");
-    const passwordInput = document.getElementById("profilePasswordInput");
-    const forgotBtn = document.getElementById("forgotPasswordBtn");
-    const toast = document.getElementById("toast");
-
-    toggleBtn?.addEventListener("click", () => {
-      if (!passwordInput) return;
-      const show = passwordInput.type === "password";
-      passwordInput.type = show ? "text" : "password";
-      toggleBtn.textContent = show ? "إخفاء" : "إظهار";
-    });
-
-    forgotBtn?.addEventListener("click", () => {
-      if (passwordInput) {
-        passwordInput.value = "";
-        passwordInput.focus();
-      }
-      if (toast) {
-        toast.textContent = "تمت إعادة تعيين حقل كلمة المرور، يمكنك إدخال كلمة مرور جديدة.";
-        toast.hidden = false;
-        setTimeout(() => {
-          toast.hidden = true;
-        }, 3000);
-      }
-    });
-  </script>
 </body>
 </html>
