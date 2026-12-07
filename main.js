@@ -1,5 +1,5 @@
 import { createGoogleAuth } from './google-auth.js';
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getFirestore,
   collection,
@@ -15,7 +15,7 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyDVjR1knAFnh5AYqHmbU8p1bqSffi8EHgQ",
-  authDomain: "atheer-app-98a15.firebaseapp.com",
+  authDomain: "atheer.gleeze.com",
   projectId: "atheer-app-98a15",
   storageBucket: "atheer-app-98a15.firebasestorage.app",
   messagingSenderId: "222114611427",
@@ -23,7 +23,7 @@ const firebaseConfig = {
   measurementId: "G-CPT67VQNLX"
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
+const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
 const APP_KEYS = {
@@ -170,15 +170,23 @@ function setWorkspaceAccess(isAuthorized) {
 
 function openAccountSetup(googleUser) {
   state.currentGoogleUser = googleUser;
-  const authScreen = byId('authScreen');
   const setupOverlay = byId('accountSetupOverlay');
+  if (!setupOverlay) {
+    state.entryMode = 'google';
+    void saveEntryMode('google');
+    setWorkspaceAccess(true);
+    updateAuthGates();
+    renderProfile();
+    return;
+  }
+  const authScreen = byId('authScreen');
   const appShell = byId('appShell');
   const infoEl = byId('setupGoogleInfo');
   const usernameInput = byId('setupUsernameInput');
 
   if (authScreen) authScreen.hidden = true;
   if (appShell) appShell.hidden = true;
-  if (setupOverlay) setupOverlay.hidden = false;
+  setupOverlay.hidden = false;
 
   if (infoEl) {
     infoEl.textContent = `تم تسجيل الدخول عبر Google (${googleUser.email || googleUser.name}). أنشئ اسم مستخدم وكلمة مرور لحسابك:`;
@@ -312,13 +320,11 @@ async function triggerGoogleSignIn() {
   if (state.googleAuth?.signIn) {
     try {
       await state.googleAuth.signIn();
-      return;
     } catch (err) {
       console.error('Google signIn error:', err);
+      showAuthMessage(t('errors.auth'));
     }
   }
-  // دخول مباشر إلى التطبيق كزائر إذا لم يتم إتمام نافذة Google
-  await continueAsGuest();
 }
 
 function seedData() {
@@ -331,7 +337,6 @@ function seedData() {
   };
 }
 
-// جلب المنشورات من Firestore (متاح للزائر وللمسجل)
 async function loadFirestorePosts() {
   try {
     const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(25));
@@ -354,7 +359,6 @@ async function loadFirestorePosts() {
   renderPosts();
 }
 
-// جلب وعرض تعليقات منشور محدد من Firestore
 async function loadFirestoreComments(postId, listEl) {
   listEl.replaceChildren();
   const loading = document.createElement('p');
@@ -459,7 +463,6 @@ function bindEvents() {
   byId('liveToggle')?.addEventListener('click', toggleRecording);
   byId('cameraStop')?.addEventListener('click', stopCamera);
 
-  // إظهار / إخفاء كلمة المرور
   document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const input = byId(btn.dataset.togglePassword) || byId('setupPasswordInput') || byId('profilePasswordInput');
@@ -470,7 +473,6 @@ function bindEvents() {
     });
   });
 
-  // نسيت كلمة المرور؟
   byId('forgotPasswordBtn')?.addEventListener('click', () => {
     const googleUser = state.currentGoogleUser || {};
     const userKey = googleUser.sub || googleUser.email || 'google_user';
@@ -583,7 +585,6 @@ function renderPosts() {
     text.textContent = post.text || '';
     content.append(text);
 
-    // قسم التعليقات لكل منشور (متاح قراءته للجميع)
     const commentsBox = document.createElement('div');
     commentsBox.className = 'comments-box';
 
