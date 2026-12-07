@@ -6,7 +6,7 @@ function validUsername(value) {
   return /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u.test(String(value || '').trim());
 }
 
-export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, requireAuthentication, renderProfile, authErrorKey }) {
+export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, requireAuthentication, renderProfile, authErrorKey, onAccountReady }) {
   async function resolveLoginEmail(identifier) {
     const value = String(identifier || '').trim();
     if (value.includes('@')) return value.toLowerCase();
@@ -54,9 +54,13 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   }
 
   async function sendPasswordReset() {
-    let identifier = byId('loginIdentifier')?.value.trim() || '';
-    if (!identifier) identifier = window.prompt(t('auth.resetPasswordPrompt'))?.trim() || '';
-    if (!identifier) return;
+    const input = byId('loginIdentifier');
+    const identifier = input?.value.trim() || '';
+    if (!identifier) {
+      showAuthMessage(t('auth.resetPasswordPrompt'));
+      input?.focus();
+      return;
+    }
     try {
       const email = await resolveLoginEmail(identifier);
       await state.auth.sendPasswordResetEmail(email);
@@ -76,25 +80,41 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     if (!input) return;
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
+    button.classList.toggle('is-visible', !visible);
     const key = visible ? 'auth.showPassword' : 'auth.hidePassword';
-    button.textContent = t(key);
     button.setAttribute('aria-label', t(key));
+  }
+
+  function fieldsFor(form) {
+    const setup = form?.id === 'accountSetupAuthForm';
+    return {
+      username: byId(setup ? 'authAccountUsername' : 'accountUsername'),
+      password: byId(setup ? 'authAccountPassword' : 'accountPassword'),
+      confirmation: byId(setup ? 'authAccountPasswordConfirm' : 'accountPasswordConfirm')
+    };
   }
 
   async function saveAccountCredentials(event) {
     event.preventDefault();
     if (!requireAuthentication()) return;
-    const username = byId('accountUsername')?.value.trim() || '';
-    const password = byId('accountPassword')?.value || '';
-    const confirmation = byId('accountPasswordConfirm')?.value || '';
+    const form = event.currentTarget;
+    const fields = fieldsFor(form);
+    const username = fields.username?.value.trim() || '';
+    const password = fields.password?.value || '';
+    const confirmation = fields.confirmation?.value || '';
     const hasPasswordProvider = state.user.providerData?.some((provider) => provider.providerId === 'password');
     if (!validUsername(username)) return showToast('errors.invalidUsername');
     if (!hasPasswordProvider && !password) return showToast('account.passwordRequired');
     if (password && password.length < 6) return showToast('errors.weakPassword');
     if (password && password !== confirmation) return showToast('account.passwordMismatch');
-    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
+    state.accountSetupInProgress = true;
     try {
+      if (password) {
+        if (hasPasswordProvider) await state.user.updatePassword(password);
+        else await state.user.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(state.user.email, password));
+      }
       const key = usernameKey(username);
       const userReference = state.db.collection('users').doc(state.user.uid);
       const usernameReference = state.db.collection('usernames').doc(key);
@@ -106,19 +126,17 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
         transaction.set(usernameReference, { uid: state.user.uid, email: state.user.email || '', username, usernameLower: key, updatedAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         transaction.set(userReference, { username, usernameLower: key, email: state.user.email || '' }, { merge: true });
       });
-      if (password) {
-        if (hasPasswordProvider) await state.user.updatePassword(password);
-        else await state.user.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(state.user.email, password));
-      }
       state.profile = { ...state.profile, username };
       renderProfile();
-      byId('accountPassword').value = '';
-      byId('accountPasswordConfirm').value = '';
-      showToast('account.saved');
+      if (fields.password) fields.password.value = '';
+      if (fields.confirmation) fields.confirmation.value = '';
+      showToast(form.id === 'accountSetupAuthForm' ? 'auth.setupComplete' : 'account.saved');
+      if (form.id === 'accountSetupAuthForm') onAccountReady?.();
     } catch (error) {
       console.error('Could not save account credentials:', error);
       showToast(credentialErrorKey(error));
     } finally {
+      state.accountSetupInProgress = false;
       if (button) button.disabled = false;
     }
   }
@@ -146,5 +164,6 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   byId('forgotPasswordButton')?.addEventListener('click', sendPasswordReset);
   document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', togglePasswordVisibility));
   byId('accountSetupForm')?.addEventListener('submit', saveAccountCredentials);
+  byId('accountSetupAuthForm')?.addEventListener('submit', saveAccountCredentials);
   byId('deleteAccountButton')?.addEventListener('click', deleteAccount);
 }
