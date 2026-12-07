@@ -21,7 +21,24 @@ const state = {
   unsubscribers: []
 };
 
-const t = (key, values) => window.miniappI18n?.t(key, values) ?? key;
+const fallbackMessages = { 'auth.connecting': 'جارٍ الاتصال بـ Google...', 'auth.firebaseError': 'تعذر إكمال تسجيل الدخول عبر Firebase. حاول مرة أخرى.', 'auth.loginToContinue': 'سجّل الدخول أولاً لتتمكن من النشر أو التفاعل أو بدء البث.' };
+let fallbackCatalog = {};
+const readCatalogValue = (key) => key.split('.').reduce((value, part) => value?.[part], fallbackCatalog);
+const interpolate = (message, values) => !values || typeof message !== 'string' ? message : message.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+
+const t = (key, values) => {
+  const translated = window.miniappI18n?.t?.(key, values);
+  if (translated && translated !== key) return translated;
+  const fallback = readCatalogValue(key) || fallbackMessages[key];
+  return interpolate(fallback || key, values);
+};
+
+async function loadFallbackCatalog() {
+  try { const response = await fetch('./locales/ar.json', { cache: 'no-store' }); if (response.ok) fallbackCatalog = await response.json(); }
+  catch (error) { console.warn('Arabic fallback catalog is unavailable:', error); }
+}
+void loadFallbackCatalog();
+
 const byId = (id) => document.getElementById(id);
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
