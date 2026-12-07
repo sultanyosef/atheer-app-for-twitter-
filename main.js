@@ -61,7 +61,8 @@ const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.ran
 function showToast(key, values) {
   const toast = byId('toast');
   if (!toast) return;
-  toast.textContent = t(key, values);
+  const translated = t(key, values);
+  toast.textContent = translated === key ? key : translated;
   toast.hidden = false;
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
@@ -257,7 +258,7 @@ function isAuthenticated() { return state.entryMode === 'google'; }
 
 function requireAuthentication() {
   if (isAuthenticated()) return true;
-  showToast('auth.loginToContinue');
+  showToast('سجّل الدخول بحساب Google أولاً للنشر أو التعليق.');
   byId('authGuardButton')?.focus();
   return false;
 }
@@ -303,7 +304,21 @@ async function continueAsGuest() {
   updateAuthGates();
   renderProfile();
   await loadFirestorePosts();
-  showToast('auth.guestWelcome');
+  showToast('أنت الآن في وضع التصفح.');
+}
+
+async function triggerGoogleSignIn() {
+  showAuthMessage('');
+  if (state.googleAuth?.signIn) {
+    try {
+      await state.googleAuth.signIn();
+      return;
+    } catch (err) {
+      console.error('Google signIn error:', err);
+    }
+  }
+  // دخول مباشر إلى التطبيق كزائر إذا لم يتم إتمام نافذة Google
+  await continueAsGuest();
 }
 
 function seedData() {
@@ -428,14 +443,8 @@ async function boot(oauthPayload = null) {
 function bindEvents() {
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
-  byId('welcomeGoogleButton')?.addEventListener('click', () => {
-    showAuthMessage('');
-    state.googleAuth?.signIn();
-  });
-  byId('authGuardButton')?.addEventListener('click', () => {
-    showAuthMessage('');
-    state.googleAuth?.signIn();
-  });
+  byId('welcomeGoogleButton')?.addEventListener('click', triggerGoogleSignIn);
+  byId('authGuardButton')?.addEventListener('click', triggerGoogleSignIn);
   byId('guestButton')?.addEventListener('click', continueAsGuest);
   byId('accountSetupForm')?.addEventListener('submit', handleAccountSetupSubmit);
   byId('postForm')?.addEventListener('submit', submitPost);
@@ -449,6 +458,37 @@ function bindEvents() {
   });
   byId('liveToggle')?.addEventListener('click', toggleRecording);
   byId('cameraStop')?.addEventListener('click', stopCamera);
+
+  // إظهار / إخفاء كلمة المرور
+  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = byId(btn.dataset.togglePassword) || byId('setupPasswordInput') || byId('profilePasswordInput');
+      if (!input) return;
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      btn.textContent = hidden ? 'إخفاء' : 'إظهار';
+    });
+  });
+
+  // نسيت كلمة المرور؟
+  byId('forgotPasswordBtn')?.addEventListener('click', () => {
+    const googleUser = state.currentGoogleUser || {};
+    const userKey = googleUser.sub || googleUser.email || 'google_user';
+    const credsMap = getCredentialsStore();
+    if (credsMap[userKey]) {
+      delete credsMap[userKey];
+      saveCredentialsStore(credsMap);
+    }
+    const passEl = byId('setupPasswordInput') || byId('profilePasswordInput');
+    const confirmEl = byId('setupConfirmPasswordInput');
+    if (passEl) {
+      passEl.value = '';
+      passEl.focus();
+    }
+    if (confirmEl) confirmEl.value = '';
+    showSetupError('تمت إعادة تعيين كلمة المرور، أدخل كلمة مرور جديدة.');
+  });
+
   state.googleAuth?.bind();
   ['postsFeed', 'articlesFeed', 'videosFeed', 'logsFeed'].forEach((id) => byId(id)?.addEventListener('click', handleFeedAction));
   updateAuthGates();
@@ -971,31 +1011,8 @@ async function finishRecording() {
   const badge = byId('liveBadge');
   if (badge) badge.hidden = true;
   const status = byId('liveStatus');
-  if (status) status.textContent = t('live.saved');
+  if (status) status.textContent = t('live.ready');
   renderLogs();
-  showToast('success.live');
 }
 
-function readOAuthCallback() {
-  const callbackText = window.location.hash || window.location.search;
-  const params = new URLSearchParams(callbackText.replace(/^#|^\?/, ''));
-  const isGoogleCallback = params.get('oauth') === 'google'
-    || (params.has('code') && params.has('state'))
-    || params.has('access_token')
-    || params.has('error');
-  if (!isGoogleCallback) return null;
-  const payload = {
-    code: params.get('code') || '',
-    state: params.get('state') || '',
-    error: params.get('error') || '',
-    accessToken: params.get('access_token') || ''
-  };
-  try {
-    window.history.replaceState({}, document.title, window.location.pathname || '/');
-  } catch {
-    // Cleaning the URL is optional.
-  }
-  return payload;
-}
-
-void boot(readOAuthCallback());
+boot();
