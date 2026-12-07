@@ -43,7 +43,7 @@
   </style>
 </head>
 <body>
-  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
     <div class="auth-orbit auth-orbit-one" aria-hidden="true"></div>
     <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
     <div class="auth-card">
@@ -56,12 +56,12 @@
         <span data-i18n="auth.continueGoogle">المتابعة باستخدام Google</span>
       </button>
       <p class="auth-note" data-i18n="auth.loginToContinue">سجّل الدخول أولاً للمتابعة واستخدام أثير.</p>
-      <p class="auth-note" data-i18n="auth.privacyNote">يمكنك تصفح المنصة بحرية، وتسجيل الدخول للنشر والتعليق.</p>
+      <p class="auth-note" data-i18n="auth.privacyNote">لن نطلب منك كلمة مرور، ويمكنك تسجيل الخروج في أي وقت.</p>
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
     </div>
   </section>
 
-  <div class="app-shell" id="appShell">
+  <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
       <div class="brand-block">
         <div class="brand-mark" aria-hidden="true">أ</div>
