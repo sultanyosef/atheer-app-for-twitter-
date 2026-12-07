@@ -134,9 +134,9 @@ async function signIn() {
     await keepAuthSession();
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    // Use Firebase's hosted auth handler, then return to the Render app.
-    // This avoids popup blockers and keeps the OAuth flow on the production domain.
-    await state.auth.signInWithRedirect(provider);
+    // Keep the app page open while Google authenticates. Redirect mode can
+    // return to a static-hosting route that responds with 404 on Render.
+    await state.auth.signInWithPopup(provider);
   } catch (error) {
     console.error('Firebase sign-in failed:', error);
     showAuthMessage(t(authErrorKey(error)));
