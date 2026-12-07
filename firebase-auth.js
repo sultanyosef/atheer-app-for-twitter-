@@ -48,23 +48,33 @@ export async function signIn(state, t, byId, showAuthMessage, showToast) {
   try {
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    // Firebase owns this OAuth flow; no custom Google client or redirect URL is used.
-    await state.auth.signInWithPopup(provider);
-    showAuthMessage('');
+    // Redirect avoids popup polling and the Cross-Origin-Opener-Policy window.closed warning.
+    await state.auth.signInWithRedirect(provider);
   } catch (error) {
-    console.error('Firebase Google popup sign-in failed:', error);
+    console.error('Firebase Google redirect sign-in failed:', error);
     const key = authErrorKey(error);
     showAuthMessage(t(key));
     showToast(key);
-  } finally {
     setGoogleButtonsBusy(false, byId);
   }
 }
 
-// Compatibility for cached older main.js files. The current flow has no hash callback.
-export async function resolveRedirectSignIn() {
-  if (window.location.hash) {
-    window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+export async function resolveRedirectSignIn(state, t, showAuthMessage, showToast) {
+  if (!state.auth) return;
+  try {
+    await state.auth.getRedirectResult();
+    if (window.location.hash) {
+      window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+    }
+    showAuthMessage('');
+  } catch (error) {
+    console.error('Firebase Google redirect result failed:', error);
+    const key = authErrorKey(error);
+    showAuthMessage(t(key));
+    showToast(key);
+    if (window.location.hash) {
+      window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+    }
   }
 }
 
