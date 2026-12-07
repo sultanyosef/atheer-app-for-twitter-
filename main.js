@@ -1,4 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
+import { bindAccountAuth } from './account-auth.js';
 
 const state = {
   user: null,
@@ -85,12 +86,26 @@ function initializeFirebase() {
   state.storage = window.firebase.storage();
 }
 
+async function keepAuthSession() {
+  try {
+    await state.auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
+  } catch (error) {
+    console.warn('Firebase session persistence is unavailable:', error);
+  }
+}
+
 function authErrorKey(error) {
   const code = error?.code || '';
+  if (code === 'auth/invalid-api-key' || code === 'auth/invalid-app-credential' || code === 'auth/invalid-configuration') return 'auth.config';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'auth.cancelled';
   if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') return 'auth.popupBlocked';
   if (code === 'auth/network-request-failed') return 'auth.networkError';
   if (code === 'auth/unauthorized-domain') return 'auth.originError';
+  if (code === 'auth/operation-not-allowed') return 'errors.authDisabled';
+  if (code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-login-credentials' || code === 'auth/invalid-credential') return 'errors.wrongCredentials';
+  if (code === 'auth/weak-password') return 'errors.weakPassword';
+  if (code === 'auth/email-already-in-use' || code === 'auth/provider-already-linked' || code === 'auth/credential-already-in-use') return 'errors.emailExists';
+  if (code === 'auth/requires-recent-login') return 'errors.recentLogin';
   return 'auth.firebaseError';
 }
 
@@ -99,15 +114,12 @@ async function signIn() {
   if (button) button.disabled = true;
   showAuthMessage(t('auth.connecting'));
   try {
+    await keepAuthSession();
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    // Use a popup on the deployed Render site, with redirect as a fallback.
-    try {
-      await state.auth.signInWithPopup(provider);
-    } catch (error) {
-      if (error?.code !== 'auth/popup-blocked' && error?.code !== 'auth/operation-not-supported-in-this-environment') throw error;
-      await state.auth.signInWithRedirect(provider);
-    }
+    // Use Firebase's hosted auth handler, then return to the Render app.
+    // This avoids popup blockers and keeps the OAuth flow on the production domain.
+    await state.auth.signInWithRedirect(provider);
   } catch (error) {
     console.error('Firebase sign-in failed:', error);
     showAuthMessage(t(authErrorKey(error)));
@@ -330,7 +342,8 @@ async function loadProfile(user) {
       name: user.displayName || t('profile.defaultName'),
       bio: '',
       link: '',
-      avatar: user.photoURL || ''
+      avatar: user.photoURL || '',
+      username: ''
     };
     if (snapshot.exists) {
       state.profile = { ...fallback, ...snapshot.data() };
@@ -340,7 +353,7 @@ async function loadProfile(user) {
     await reference.set({ ...fallback, email: user.email || '', createdAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
   } catch (error) {
     console.error('Could not load profile:', error);
-    state.profile = { name: user.displayName || t('profile.defaultName'), bio: '', link: '', avatar: user.photoURL || '' };
+    state.profile = { name: user.displayName || t('profile.defaultName'), bio: '', link: '', avatar: user.photoURL || '', username: '' };
     showToast('errors.load');
   }
 }
@@ -363,6 +376,7 @@ async function handleAuthState(user) {
   subscribeToData();
   renderProfile();
   renderAll();
+  if (!state.profile?.username) switchTab('profile');
 }
 
 async function createDocument(kind, data, successKey) {
@@ -465,9 +479,11 @@ function renderProfile() {
   const nameInput = byId('profileNameInput');
   const bioInput = byId('profileBioInput');
   const linkInput = byId('profileLinkInput');
+  const usernameInput = byId('accountUsername');
   if (nameInput) nameInput.value = name;
   if (bioInput) bioInput.value = profile.bio || '';
   if (linkInput) linkInput.value = profile.link || '';
+  if (usernameInput) usernameInput.value = profile.username || '';
   const status = byId('googleAuthStatus');
   if (status && state.user) status.textContent = t('auth.connected', { name: state.user.displayName || state.user.email || 'Google' });
 }
@@ -629,6 +645,7 @@ function bindEvents() {
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
   byId('welcomeGoogleButton')?.addEventListener('click', signIn);
+  byId('authGuardButton')?.addEventListener('click', signIn);
   byId('logoutButton')?.addEventListener('click', signOut);
   byId('postForm')?.addEventListener('submit', submitPost);
   byId('articleForm')?.addEventListener('submit', submitArticle);
@@ -639,6 +656,7 @@ function bindEvents() {
   byId('liveToggle')?.addEventListener('click', toggleRecording);
   byId('cameraStop')?.addEventListener('click', stopCamera);
   ['postsFeed', 'articlesFeed', 'videosFeed', 'logsFeed'].forEach((id) => byId(id)?.addEventListener('click', handleFeedAction));
+  bindAccountAuth({ state, t, byId, showToast, showAuthMessage, requireAuthentication, renderProfile, authErrorKey });
   updateAuthGates();
 }
 
@@ -646,8 +664,9 @@ async function boot() {
   bindEvents();
   try {
     initializeFirebase();
-    await resolveRedirectSignIn();
+    await keepAuthSession();
     state.auth.onAuthStateChanged((user) => { void handleAuthState(user); });
+    await resolveRedirectSignIn();
   } catch (error) {
     console.error('Firebase initialization failed:', error);
     showAuthMessage(t('auth.firebaseMissing'));
