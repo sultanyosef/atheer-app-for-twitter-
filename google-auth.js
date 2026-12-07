@@ -9,7 +9,7 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyDVjR1knAFnh5AYqHmbU8p1bqSffi8EHgQ",
-  authDomain: "atheer-app-98a15.firebaseapp.com",
+  authDomain: "atheer.gleeze.com",
   projectId: "atheer-app-98a15",
   storageBucket: "atheer-app-98a15.firebasestorage.app",
   messagingSenderId: "222114611427",
