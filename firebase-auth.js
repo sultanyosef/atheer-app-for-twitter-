@@ -61,9 +61,16 @@ export async function signIn(state, t, byId, showAuthMessage, showToast) {
 
 export async function resolveRedirectSignIn(state, t, showAuthMessage, showToast) {
   if (!state.auth) return;
+  const params = new URLSearchParams(window.location.search);
+  const pendingAction = params.get('reauth');
   try {
     await state.auth.getRedirectResult();
-    if (window.location.hash) {
+    if (pendingAction === 'delete' && typeof state.pendingReauthHandler === 'function') {
+      params.delete('reauth');
+      const nextQuery = params.toString();
+      window.history.replaceState({}, document.title, `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`);
+      await state.pendingReauthHandler('delete');
+    } else if (window.location.hash) {
       window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
     }
     showAuthMessage('');
@@ -72,7 +79,11 @@ export async function resolveRedirectSignIn(state, t, showAuthMessage, showToast
     const key = authErrorKey(error);
     showAuthMessage(t(key));
     showToast(key);
-    if (window.location.hash) {
+    if (pendingAction === 'delete') {
+      params.delete('reauth');
+      const nextQuery = params.toString();
+      window.history.replaceState({}, document.title, `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`);
+    } else if (window.location.hash) {
       window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
     }
   }
