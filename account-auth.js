@@ -25,7 +25,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   }
 
   function credentialErrorKey(error) {
-    if (error?.message === 'username_not_found' || error?.message === 'username_lookup') return 'errors.wrongCredentials';
+    if (['username_not_found', 'username_lookup'].includes(error?.message)) return 'errors.wrongCredentials';
     if (error?.message === 'username_missing') return 'errors.requiredCredentials';
     if (error?.message === 'username_taken') return 'errors.usernameTaken';
     return authErrorKey(error);
@@ -81,8 +81,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
     button.classList.toggle('is-visible', !visible);
-    const key = visible ? 'auth.showPassword' : 'auth.hidePassword';
-    button.setAttribute('aria-label', t(key));
+    button.setAttribute('aria-label', t(visible ? 'auth.showPassword' : 'auth.hidePassword'));
   }
 
   function fieldsFor(form) {
@@ -94,76 +93,92 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     };
   }
 
+  async function saveUsername(user, username) {
+    const key = usernameKey(username);
+    const userReference = state.db.collection('users').doc(user.uid);
+    const previousKey = usernameKey(state.profile?.username);
+    const profileData = { username, usernameLower: key, email: user.email || '' };
+
+    // The profile is the source of truth. It works even when a project's
+    // Firestore rules do not include the optional usernames collection.
+    await userReference.set(profileData, { merge: true });
+
+    try {
+      const aliasReference = state.db.collection('usernames').doc(key);
+      const existing = await aliasReference.get();
+      if (existing.exists && existing.data()?.uid !== user.uid) throw new Error('username_taken');
+      if (previousKey && previousKey !== key) {
+        await state.db.collection('usernames').doc(previousKey).delete().catch(() => {});
+      }
+      await aliasReference.set({ uid: user.uid, email: user.email || '', username, usernameLower: key }, { merge: true });
+    } catch (error) {
+      if (error?.message === 'username_taken') throw error;
+      console.warn('Optional username alias was not saved:', error);
+    }
+  }
+
   async function saveAccountCredentials(event) {
     event.preventDefault();
-    const currentUser = state.auth?.currentUser || state.user;
-    if (!currentUser) {
+    const user = state.auth?.currentUser || state.user;
+    if (!user) {
       requireAuthentication();
       return;
     }
-    // Firebase may refresh the user object while returning from Google. Always use
-    // the current user so the setup button works after the redirect as well.
-    state.user = currentUser;
+    state.user = user;
     const form = event.currentTarget;
     const fields = fieldsFor(form);
     const username = fields.username?.value.trim() || '';
     const password = fields.password?.value || '';
     const confirmation = fields.confirmation?.value || '';
-    const hasPasswordProvider = currentUser.providerData?.some((provider) => provider.providerId === 'password');
-    if (!validUsername(username)) return showToast('errors.invalidUsername');
-    if (!hasPasswordProvider && !password) return showToast('account.passwordRequired');
-    if (password && password.length < 6) return showToast('errors.weakPassword');
-    if (password && password !== confirmation) return showToast('account.passwordMismatch');
+    const isSetup = form.id === 'accountSetupAuthForm';
+    const hasPasswordProvider = user.providerData?.some((provider) => provider.providerId === 'password');
+
+    if (!validUsername(username)) return showAuthMessage(t('errors.invalidUsername'));
+    if (!password && !hasPasswordProvider) return showAuthMessage(t('account.passwordRequired'));
+    if (password.length > 0 && password.length < 6) return showAuthMessage(t('errors.weakPassword'));
+    if (password && password !== confirmation) return showAuthMessage(t('account.passwordMismatch'));
+
     const button = form.querySelector('button[type="submit"]');
     if (button) button.disabled = true;
     state.accountSetupInProgress = true;
+    showAuthMessage('');
+
     try {
-      if (password) {
-        if (hasPasswordProvider) {
-          // The setup screen may be submitted again after a previous redirect.
-          // The password was already linked in that case; do not force a
-          // second password update and trigger Firebase's recent-login gate.
-          if (form.id !== 'accountSetupAuthForm') await currentUser.updatePassword(password);
-        } else {
-          try {
-            await currentUser.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(currentUser.email, password));
-          } catch (linkError) {
-            // A previous click may have linked the password before Firestore
-            // finished. Treat that state as success and continue saving the name.
-            if (linkError?.code !== 'auth/provider-already-linked') throw linkError;
+      if (password && !hasPasswordProvider) {
+        const credential = window.firebase.auth.EmailAuthProvider.credential(user.email, password);
+        try {
+          await user.linkWithCredential(credential);
+        } catch (error) {
+          if (error?.code === 'auth/provider-already-linked') {
+            // A previous submission completed the link. Continue with the name.
+          } else if (error?.code === 'auth/requires-recent-login') {
+            showAuthMessage(t('errors.recentLogin'));
+            showToast('errors.recentLogin');
+            return;
+          } else {
+            throw error;
           }
         }
+      } else if (password && !isSetup && hasPasswordProvider) {
+        try {
+          await user.updatePassword(password);
+        } catch (error) {
+          if (error?.code === 'auth/requires-recent-login') {
+            showAuthMessage(t('errors.recentLogin'));
+            showToast('errors.recentLogin');
+            return;
+          }
+          throw error;
+        }
       }
-      const key = usernameKey(username);
-      const userReference = state.db.collection('users').doc(currentUser.uid);
-      const usernameReference = state.db.collection('usernames').doc(key);
-      const previousKey = usernameKey(state.profile?.username);
-      try {
-        await state.db.runTransaction(async (transaction) => {
-          const existing = await transaction.get(usernameReference);
-          if (existing.exists && existing.data()?.uid !== currentUser.uid) throw new Error('username_taken');
-          if (previousKey && previousKey !== key) transaction.delete(state.db.collection('usernames').doc(previousKey));
-          transaction.set(usernameReference, { uid: currentUser.uid, email: currentUser.email || '', username, usernameLower: key, updatedAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-          transaction.set(userReference, { username, usernameLower: key, email: currentUser.email || '' }, { merge: true });
-        });
-      } catch (aliasError) {
-        // Some Firebase projects do not yet allow the optional username alias
-        // collection. Keep the account usable by saving the profile directly.
-        if (aliasError?.message === 'username_taken') throw aliasError;
-        console.warn('Username alias could not be saved; keeping the profile username:', aliasError);
-        await userReference.set({ username, usernameLower: key, email: currentUser.email || '' }, { merge: true });
-      }
-      state.profile = { ...state.profile, username };
+
+      await saveUsername(user, username);
+      state.profile = { ...(state.profile || {}), username };
       renderProfile();
       if (fields.password) fields.password.value = '';
       if (fields.confirmation) fields.confirmation.value = '';
-      showToast(form.id === 'accountSetupAuthForm' ? 'auth.setupComplete' : 'account.saved');
-      if (form.id === 'accountSetupAuthForm') {
-        // Leave the guard before switching screens so a pending auth callback
-        // cannot immediately reopen the setup view.
-        state.accountSetupInProgress = false;
-        await onAccountReady?.();
-      }
+      showToast(isSetup ? 'auth.setupComplete' : 'account.saved');
+      if (isSetup) await onAccountReady?.();
     } catch (error) {
       console.error('Could not save account credentials:', error);
       const key = credentialErrorKey(error);
@@ -181,12 +196,8 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     const oldUsername = usernameKey(state.profile?.username);
     try {
       await state.user.delete();
-      try {
-        if (oldUsername) await state.db.collection('usernames').doc(oldUsername).delete();
-        await state.db.collection('users').doc(uidToDelete).delete();
-      } catch (cleanupError) {
-        console.warn('Account cleanup completed partially:', cleanupError);
-      }
+      await state.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+      await state.db.collection('users').doc(uidToDelete).delete().catch(() => {});
       showToast('account.deleted');
     } catch (error) {
       console.error('Could not delete account:', error);
@@ -195,8 +206,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
         if (provider && state.user.reauthenticateWithRedirect) {
           const params = new URLSearchParams(window.location.search);
           params.set('reauth', 'delete');
-          const nextQuery = params.toString();
-          window.history.replaceState({}, document.title, `${window.location.pathname}?${nextQuery}${window.location.hash}`);
+          window.history.replaceState({}, document.title, `${window.location.pathname}?${params.toString()}${window.location.hash}`);
           try {
             const googleProvider = new window.firebase.auth.GoogleAuthProvider();
             googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -204,8 +214,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
             return;
           } catch (reauthError) {
             console.error('Recent Google sign-in failed:', reauthError);
-            const key = authErrorKey(reauthError);
-            showToast(key);
+            showToast(authErrorKey(reauthError));
             return;
           }
         }
