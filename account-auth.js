@@ -120,7 +120,10 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     try {
       if (password) {
         if (hasPasswordProvider) {
-          await currentUser.updatePassword(password);
+          // The setup screen may be submitted again after a previous redirect.
+          // The password was already linked in that case; do not force a
+          // second password update and trigger Firebase's recent-login gate.
+          if (form.id !== 'accountSetupAuthForm') await currentUser.updatePassword(password);
         } else {
           try {
             await currentUser.linkWithCredential(window.firebase.auth.EmailAuthProvider.credential(currentUser.email, password));
@@ -172,8 +175,8 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     }
   }
 
-  async function deleteAccount() {
-    if (!state.user || !window.confirm(t('account.deleteConfirm'))) return;
+  async function deleteAccount(afterReauthentication = false) {
+    if (!state.user || (!afterReauthentication && !window.confirm(t('account.deleteConfirm')))) return;
     const uidToDelete = state.user.uid;
     const oldUsername = usernameKey(state.profile?.username);
     try {
@@ -187,6 +190,26 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
       showToast('account.deleted');
     } catch (error) {
       console.error('Could not delete account:', error);
+      if (error?.code === 'auth/requires-recent-login' && !afterReauthentication) {
+        const provider = state.user.providerData?.find((item) => item.providerId === 'google.com');
+        if (provider && state.user.reauthenticateWithRedirect) {
+          const params = new URLSearchParams(window.location.search);
+          params.set('reauth', 'delete');
+          const nextQuery = params.toString();
+          window.history.replaceState({}, document.title, `${window.location.pathname}?${nextQuery}${window.location.hash}`);
+          try {
+            const googleProvider = new window.firebase.auth.GoogleAuthProvider();
+            googleProvider.setCustomParameters({ prompt: 'select_account' });
+            await state.user.reauthenticateWithRedirect(googleProvider);
+            return;
+          } catch (reauthError) {
+            console.error('Recent Google sign-in failed:', reauthError);
+            const key = authErrorKey(reauthError);
+            showToast(key);
+            return;
+          }
+        }
+      }
       showToast(error?.code === 'auth/requires-recent-login' ? 'errors.recentLogin' : 'errors.accountDelete');
     }
   }
@@ -197,4 +220,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   byId('accountSetupForm')?.addEventListener('submit', saveAccountCredentials);
   byId('accountSetupAuthForm')?.addEventListener('submit', saveAccountCredentials);
   byId('deleteAccountButton')?.addEventListener('click', deleteAccount);
+  state.pendingReauthHandler = async (action) => {
+    if (action === 'delete') await deleteAccount(true);
+  };
 }
