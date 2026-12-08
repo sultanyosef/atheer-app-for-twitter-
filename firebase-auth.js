@@ -48,8 +48,10 @@ export async function signIn(state, t, byId, showAuthMessage, showToast) {
   try {
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    // Redirect avoids popup polling and the Cross-Origin-Opener-Policy window.closed warning.
-    await state.auth.signInWithRedirect(provider);
+    // Keep the app page mounted after Google returns. Firebase owns the popup flow;
+    // no manual OAuth URL or client ID is used.
+    const result = await state.auth.signInWithPopup(provider);
+    if (result?.user) state.user = result.user;
   } catch (error) {
     console.error('Firebase Google redirect sign-in failed:', error);
     const key = authErrorKey(error);
