@@ -17,66 +17,98 @@
     <div class="auth-card">
       <div class="auth-brand" aria-hidden="true">أ</div>
 
+      <!-- إنشاء حساب جديد بالبريد الإلكتروني -->
       <div class="auth-view" id="authWelcomeView">
-        <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
-        <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
-        <p class="auth-lead" data-i18n="auth.welcomeText">أنشئ حسابك في ثوانٍ وابدأ مشاركة أفكارك ولحظاتك.</p>
-        <button class="auth-google-button" id="welcomeGoogleButton" type="button">
-          <span class="google-glyph" aria-hidden="true">G</span>
-          <span data-i18n="auth.continueGoogle">التسجيل باستخدام Google</span>
-        </button>
-        <div class="auth-divider"><span data-i18n="auth.orContinue">أو</span></div>
-        <button class="auth-secondary-button" id="openLoginButton" type="button" data-i18n="auth.haveAccount">لدي حساب بالفعل</button>
-        <p class="auth-note" data-i18n="auth.privacyNote">بعد التسجيل ستختار اسم مستخدم وكلمة مرور للدخول لاحقاً.</p>
+        <p class="eyebrow">مساحتك العربية تبدأ هنا</p>
+        <h1 id="authTitle">إنشاء حساب في أثير</h1>
+        <p class="auth-lead">سجّل حسابك بالبريد الإلكتروني واختر اسم مستخدم وكلمة مرور.</p>
+
+        <form class="credentials-form setup-form" id="emailRegisterForm">
+          <label for="registerUsername">اسم المستخدم</label>
+          <input id="registerUsername" maxlength="32" autocomplete="username" required placeholder="مثال: atheer_user">
+
+          <label for="registerEmail">البريد الإلكتروني</label>
+          <input id="registerEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+
+          <label for="registerPassword">كلمة المرور</label>
+          <div class="password-field">
+            <input id="registerPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="6 أحرف على الأقل">
+            <button class="password-toggle" type="button" data-password-toggle data-target="registerPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+
+          <label for="registerPasswordConfirm">إعادة كلمة المرور</label>
+          <div class="password-field">
+            <input id="registerPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="registerPasswordConfirm" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+
+          <button class="primary-button full-button" type="submit">إنشاء حساب</button>
+        </form>
+
+        <div class="auth-divider"><span>أو</span></div>
+        <button class="auth-secondary-button" id="openLoginButton" type="button">لدي حساب بالفعل — تسجيل الدخول</button>
       </div>
 
+      <!-- تسجيل الدخول لحساب موجود + نسيت كلمة المرور -->
       <div class="auth-view" id="authLoginView" hidden>
-        <button class="auth-back-button" id="backToWelcomeButton" type="button" data-i18n="auth.backToWelcome">العودة</button>
-        <p class="eyebrow" data-i18n="auth.loginEyebrow">مرحباً بعودتك</p>
-        <h1 data-i18n="auth.loginTitle">تسجيل الدخول</h1>
-        <p class="auth-lead" data-i18n="auth.loginText">أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للمتابعة.</p>
+        <button class="auth-back-button" id="backToWelcomeButton" type="button">العودة لإنشاء حساب</button>
+        <p class="eyebrow">مرحباً بعودتك</p>
+        <h1>تسجيل الدخول</h1>
+        <p class="auth-lead">أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور للمتابعة.</p>
         <form class="credentials-form" id="credentialsLoginForm">
-          <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
-          <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
+          <label for="loginIdentifier">البريد الإلكتروني أو اسم المستخدم</label>
+          <input id="loginIdentifier" autocomplete="username" required placeholder="name@example.com أو اسم المستخدم">
+
+          <label for="loginPassword">كلمة المرور</label>
           <div class="password-field">
-            <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
-            <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+            <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" aria-label="إظهار كلمة المرور">
               <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
               <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
             </button>
           </div>
-          <button class="primary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
-          <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
+
+          <button class="primary-button full-button" type="submit">تسجيل الدخول</button>
+          <button class="text-button" id="forgotPasswordButton" type="button">نسيت كلمة المرور؟</button>
         </form>
       </div>
 
+      <!-- استكمال بيانات الحساب عند الحاجة -->
       <div class="auth-view" id="authSetupView" hidden>
-        <p class="eyebrow" data-i18n="auth.setupEyebrow">خطوة أخيرة</p>
-        <h1 data-i18n="auth.setupTitle">أنشئ بيانات دخولك</h1>
-        <p class="auth-lead" data-i18n="auth.setupText">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
+        <p class="eyebrow">خطوة أخيرة</p>
+        <h1>أنشئ بيانات دخولك</h1>
+        <p class="auth-lead">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
         <form class="credentials-form setup-form" id="accountSetupAuthForm">
-          <label for="authAccountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
-          <input id="authAccountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
-          <label for="authAccountPassword" data-i18n="account.passwordLabel">كلمة المرور</label>
+          <label for="authAccountUsername">اسم المستخدم</label>
+          <input id="authAccountUsername" maxlength="32" autocomplete="username" required placeholder="مثال: atheer_user">
+
+          <label for="authAccountPassword">كلمة المرور</label>
           <div class="password-field">
-            <input id="authAccountPassword" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
-            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+            <input id="authAccountPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="6 أحرف على الأقل">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPassword" aria-label="إظهار كلمة المرور">
               <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
               <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
             </button>
           </div>
-          <label for="authAccountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+
+          <label for="authAccountPasswordConfirm">إعادة كلمة المرور</label>
           <div class="password-field">
-            <input id="authAccountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
-            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+            <input id="authAccountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPasswordConfirm" aria-label="إظهار كلمة المرور">
               <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
               <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
             </button>
           </div>
-          <button class="primary-button full-button" type="submit" data-i18n="auth.continueToApp">المتابعة إلى أثير</button>
+
+          <button class="primary-button full-button" type="submit">المتابعة إلى أثير</button>
         </form>
-        <button class="text-button auth-signout-button" id="authSetupSignOutButton" type="button" data-i18n="auth.useAnotherAccount">استخدام حساب Google آخر</button>
+        <button class="text-button auth-signout-button" id="authSetupSignOutButton" type="button">تسجيل الخروج</button>
       </div>
 
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
@@ -88,149 +120,152 @@
       <div class="brand-block">
         <div class="brand-mark" aria-hidden="true">أ</div>
         <div>
-          <p class="eyebrow" data-i18n="app.eyebrow">مساحتك اليومية</p>
-          <h1 data-i18n="app.name">أثير</h1>
+          <p class="eyebrow">مساحتك اليومية</p>
+          <h1>أثير</h1>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="profile-button" id="openProfileButton" type="button" data-i18n="nav.profile">الملف الشخصي</button>
+        <button class="profile-button" id="openProfileButton" type="button">الملف الشخصي</button>
       </div>
     </header>
 
     <nav class="tab-bar" aria-label="التنقل الرئيسي">
-      <button class="tab-button active" type="button" data-tab="posts" data-i18n="nav.posts">المنشورات</button>
-      <button class="tab-button" type="button" data-tab="articles" data-i18n="nav.articles">المقالات</button>
-      <button class="tab-button" type="button" data-tab="videos" data-i18n="nav.videos">الفيديوهات</button>
-      <button class="tab-button" type="button" data-tab="live" data-i18n="nav.live">البث المباشر</button>
-      <button class="tab-button" type="button" data-tab="logs" data-i18n="nav.logs">السجلات</button>
+      <button class="tab-button active" type="button" data-tab="posts">المنشورات</button>
+      <button class="tab-button" type="button" data-tab="articles">المقالات</button>
+      <button class="tab-button" type="button" data-tab="videos">الفيديوهات</button>
+      <button class="tab-button" type="button" data-tab="live">البث المباشر</button>
+      <button class="tab-button" type="button" data-tab="logs">السجلات</button>
     </nav>
 
     <aside class="auth-guard" id="authGuard" hidden role="status">
       <div>
-        <strong data-i18n="auth.guestTitle">أنت تتصفح كزائر</strong>
-        <p data-i18n="auth.guestRestriction">سجّل الدخول لتتمكن من النشر والتعليق والبث المباشر.</p>
+        <strong>أنت تتصفح كزائر</strong>
+        <p>سجّل الدخول بالبريد الإلكتروني لتتمكن من النشر والتعليق والبث المباشر.</p>
       </div>
-      <button class="guard-button" id="authGuardButton" type="button" data-i18n="auth.signIn">تسجيل الدخول بحساب Google</button>
+      <button class="guard-button" id="authGuardButton" type="button">تسجيل الدخول</button>
     </aside>
 
     <main>
       <section class="content-section active" id="postsSection" data-section="posts">
         <div class="section-heading">
           <div>
-            <p class="section-kicker" data-i18n="posts.kicker">مساحتك</p>
-            <h2 data-i18n="posts.title">ما الجديد لديك؟</h2>
+            <p class="section-kicker">مساحتك</p>
+            <h2>ما الجديد لديك؟</h2>
           </div>
           <span class="live-dot" aria-hidden="true"></span>
         </div>
         <form class="composer" id="postForm" data-requires-auth>
           <div class="avatar avatar-large" id="composerAvatar">أ</div>
           <div class="composer-fields">
-            <label class="sr-only" for="postInput" data-i18n="posts.inputLabel">اكتب منشوراً</label>
-            <textarea id="postInput" maxlength="500" placeholder="شارك فكرة أو لحظة..." data-i18n-placeholder="posts.inputPlaceholder"></textarea>
+            <label class="sr-only" for="postInput">اكتب منشوراً</label>
+            <textarea id="postInput" maxlength="500" placeholder="شارك فكرة أو لحظة..."></textarea>
             <div class="composer-footer">
               <span class="counter" id="postCounter">0/500</span>
-              <button class="primary-button" type="submit" data-i18n="actions.publish">نشر المنشور</button>
+              <button class="primary-button" type="submit">نشر المنشور</button>
             </div>
           </div>
         </form>
         <div class="feed" id="postsFeed"></div>
         <div class="empty-state" id="postsEmpty" hidden>
           <div class="empty-icon" aria-hidden="true">✦</div>
-          <h3 data-i18n="posts.emptyTitle">لا توجد منشورات بعد</h3>
-          <p data-i18n="posts.emptyText">ابدأ الحديث بفكرة صغيرة.</p>
+          <h3>لا توجد منشورات بعد</h3>
+          <p>ابدأ الحديث بفكرة صغيرة.</p>
         </div>
       </section>
 
       <section class="content-section" id="articlesSection" data-section="articles">
         <div class="section-heading">
-          <div><p class="section-kicker" data-i18n="articles.kicker">قراءة عميقة</p><h2 data-i18n="articles.title">مقالات المجتمع</h2></div>
+          <div><p class="section-kicker">قراءة عميقة</p><h2>مقالات المجتمع</h2></div>
         </div>
         <form class="panel-form" id="articleForm" data-requires-auth>
-          <label for="articleTitle" data-i18n="articles.titleLabel">عنوان المقال</label>
-          <input id="articleTitle" maxlength="100" placeholder="عنوان واضح وجذاب" data-i18n-placeholder="articles.titlePlaceholder">
-          <label for="articleContent" data-i18n="articles.contentLabel">محتوى المقال</label>
-          <textarea id="articleContent" maxlength="3000" placeholder="اكتب تجربتك أو معرفتك هنا..." data-i18n-placeholder="articles.contentPlaceholder"></textarea>
-          <button class="primary-button align-start" type="submit" data-i18n="actions.publishArticle">نشر المقال</button>
+          <label for="articleTitle">عنوان المقال</label>
+          <input id="articleTitle" maxlength="100" placeholder="عنوان واضح وجذاب">
+          <label for="articleContent">محتوى المقال</label>
+          <textarea id="articleContent" maxlength="3000" placeholder="اكتب تجربتك أو معرفتك هنا..."></textarea>
+          <button class="primary-button align-start" type="submit">نشر المقال</button>
         </form>
         <div class="feed" id="articlesFeed"></div>
-        <div class="empty-state" id="articlesEmpty" hidden><div class="empty-icon" aria-hidden="true">▤</div><h3 data-i18n="articles.emptyTitle">لا توجد مقالات</h3><p data-i18n="articles.emptyText">حوّل خبرتك إلى قصة مفيدة.</p></div>
+        <div class="empty-state" id="articlesEmpty" hidden><div class="empty-icon" aria-hidden="true">▤</div><h3>لا توجد مقالات</h3><p>حوّل خبرتك إلى قصة مفيدة.</p></div>
       </section>
 
       <section class="content-section" id="videosSection" data-section="videos">
-        <div class="section-heading"><div><p class="section-kicker" data-i18n="videos.kicker">شاهد وشارك</p><h2 data-i18n="videos.title">مقاطع الفيديو</h2></div></div>
+        <div class="section-heading"><div><p class="section-kicker">شاهد وشارك</p><h2>مقاطع الفيديو</h2></div></div>
         <form class="panel-form" id="videoForm" data-requires-auth>
-          <label for="videoTitle" data-i18n="videos.titleLabel">عنوان الفيديو</label>
-          <input id="videoTitle" maxlength="120" placeholder="ما الذي سيشاهده الناس؟" data-i18n-placeholder="videos.titlePlaceholder">
-          <label for="videoUrl" data-i18n="videos.urlLabel">رابط الفيديو</label>
-          <input id="videoUrl" type="url" placeholder="https://..." data-i18n-placeholder="videos.urlPlaceholder">
-          <button class="primary-button align-start" type="submit" data-i18n="actions.publishVideo">إضافة الفيديو</button>
+          <label for="videoTitle">عنوان الفيديو</label>
+          <input id="videoTitle" maxlength="120" placeholder="ما الذي سيشاهده الناس؟">
+          <label for="videoUrl">رابط الفيديو</label>
+          <input id="videoUrl" type="url" placeholder="https://...">
+          <button class="primary-button align-start" type="submit">إضافة الفيديو</button>
         </form>
         <div class="feed" id="videosFeed"></div>
-        <div class="empty-state" id="videosEmpty" hidden><div class="empty-icon" aria-hidden="true">▷</div><h3 data-i18n="videos.emptyTitle">لا توجد فيديوهات</h3><p data-i18n="videos.emptyText">أضف رابطاً لمقطع يستحق المشاهدة.</p></div>
+        <div class="empty-state" id="videosEmpty" hidden><div class="empty-icon" aria-hidden="true">▷</div><h3>لا توجد فيديوهات</h3><p>أضف رابطاً لمقطع يستحق المشاهدة.</p></div>
       </section>
 
       <section class="content-section" id="liveSection" data-section="live">
-        <div class="section-heading"><div><p class="section-kicker" data-i18n="live.kicker">حضورك الآن</p><h2 data-i18n="live.title">استوديو البث</h2></div></div>
+        <div class="section-heading"><div><p class="section-kicker">حضورك الآن</p><h2>استوديو البث</h2></div></div>
         <div class="live-card">
-          <div class="camera-toolbar"><label for="cameraSelect" data-i18n="live.cameraLabel">مصدر الكاميرا</label><select id="cameraSelect" data-requires-auth><option value="" data-i18n="live.defaultCamera">الكاميرا الافتراضية</option></select></div>
-          <div class="preview-frame"><video id="liveVideo" autoplay muted playsinline></video><div class="preview-placeholder" id="previewPlaceholder"><span class="camera-glyph" aria-hidden="true">◉</span><span data-i18n="live.previewHint">فعّل الكاميرا لمعاينة البث</span></div><span class="live-badge" id="liveBadge" hidden data-i18n="live.onAir">مباشر الآن</span></div>
-          <div class="live-controls"><button class="danger-button" id="liveToggle" type="button" data-requires-auth data-i18n="live.start">بدء البث</button><button class="secondary-button" id="cameraStop" type="button" data-requires-auth data-i18n="live.stopCamera">إيقاف الكاميرا</button></div>
-          <p class="helper-text" id="liveStatus" data-i18n="live.ready">جاهز للبث. سيُحفظ التسجيل في السجلات عند الإنهاء.</p>
+          <div class="camera-toolbar"><label for="cameraSelect">مصدر الكاميرا</label><select id="cameraSelect" data-requires-auth><option value="">الكاميرا الافتراضية</option></select></div>
+          <div class="preview-frame"><video id="liveVideo" autoplay muted playsinline></video><div class="preview-placeholder" id="previewPlaceholder"><span class="camera-glyph" aria-hidden="true">◉</span><span>فعّل الكاميرا لمعاينة البث</span></div><span class="live-badge" id="liveBadge" hidden>مباشر الآن</span></div>
+          <div class="live-controls"><button class="danger-button" id="liveToggle" type="button" data-requires-auth>بدء البث</button><button class="secondary-button" id="cameraStop" type="button" data-requires-auth>إيقاف الكاميرا</button></div>
+          <p class="helper-text" id="liveStatus">جاهز للبث. سيُحفظ التسجيل في السجلات عند الإنهاء.</p>
         </div>
       </section>
 
       <section class="content-section" id="logsSection" data-section="logs">
-        <div class="section-heading"><div><p class="section-kicker" data-i18n="logs.kicker">ذكرياتك</p><h2 data-i18n="logs.title">سجلات البث</h2></div></div>
+        <div class="section-heading"><div><p class="section-kicker">ذكرياتك</p><h2>سجلات البث</h2></div></div>
         <div class="feed" id="logsFeed"></div>
-        <div class="empty-state" id="logsEmpty" hidden><div class="empty-icon" aria-hidden="true">◷</div><h3 data-i18n="logs.emptyTitle">السجل فارغ</h3><p data-i18n="logs.emptyText">ستظهر تسجيلاتك هنا بعد إنهاء بث مباشر.</p></div>
+        <div class="empty-state" id="logsEmpty" hidden><div class="empty-icon" aria-hidden="true">◷</div><h3>السجل فارغ</h3><p>ستظهر تسجيلاتك هنا بعد إنهاء بث مباشر.</p></div>
       </section>
 
       <section class="content-section" id="profileSection" data-section="profile">
-        <div class="section-heading"><div><p class="section-kicker" data-i18n="profile.kicker">هويتك الرقمية</p><h2 data-i18n="profile.title">الملف الشخصي</h2></div></div>
+        <div class="section-heading"><div><p class="section-kicker">هويتك الرقمية</p><h2>الملف الشخصي</h2></div></div>
         <div class="profile-card">
           <div class="profile-summary"><div class="avatar avatar-profile" id="profileAvatar">أ</div><div><h3 id="profileName">مستخدم أثير</h3><p id="profileHandle">@atheer_user</p></div></div>
           <p class="profile-bio" id="profileBio"></p><a class="profile-link" id="profileLink" href="#" target="_blank" rel="noopener" hidden></a>
-          <p class="auth-status" id="googleAuthStatus" role="status"></p>
-          <button class="secondary-button" id="logoutButton" type="button" data-i18n="auth.signOut">تسجيل الخروج من Google</button>
+          <p class="auth-status" id="emailAuthStatus" role="status"></p>
+          <button class="secondary-button" id="logoutButton" type="button">تسجيل الخروج</button>
         </div>
         <div class="profile-card account-security-card">
           <div class="account-heading">
-            <div><p class="section-kicker" data-i18n="account.kicker">دخولك الخاص</p><h3 data-i18n="account.title">اسم مستخدم وكلمة مرور</h3></div>
+            <div><p class="section-kicker">بيانات دخولك</p><h3>اسم المستخدم وكلمة المرور</h3></div>
             <span class="security-mark" aria-hidden="true">✓</span>
           </div>
-          <p class="helper-text account-intro" data-i18n="account.description">أنشئ بيانات دخول إضافية بجانب Google لتستخدمها لاحقاً.</p>
+          <p class="helper-text account-intro">حدّث اسم المستخدم أو غيّر كلمة المرور لحسابك الحالي.</p>
           <form class="panel-form embedded-form" id="accountSetupForm">
-            <label for="accountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
-            <input id="accountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
-            <label for="accountPassword" data-i18n="account.passwordLabel">كلمة مرور جديدة</label>
+            <label for="accountUsername">اسم المستخدم</label>
+            <input id="accountUsername" maxlength="32" autocomplete="username" required placeholder="مثال: atheer_user">
+
+            <label for="accountPassword">كلمة مرور جديدة</label>
             <div class="password-field">
-              <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
-              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" aria-label="إظهار كلمة المرور">
                 <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
                 <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
               </button>
             </div>
-            <label for="accountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+
+            <label for="accountPasswordConfirm">إعادة كلمة المرور</label>
             <div class="password-field">
-              <input id="accountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
-              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <input id="accountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" aria-label="إظهار كلمة المرور">
                 <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
                 <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
               </button>
             </div>
-            <button class="primary-button align-start" type="submit" data-i18n="account.save">حفظ بيانات الدخول</button>
+
+            <button class="primary-button align-start" type="submit">حفظ بيانات الدخول</button>
           </form>
           <p class="auth-status" id="accountSetupStatus" role="status"></p>
           <div class="account-actions">
-            <button class="secondary-button" id="deleteAccountButton" type="button" data-i18n="account.delete">حذف الحساب نهائياً</button>
+            <button class="secondary-button" id="deleteAccountButton" type="button">حذف الحساب نهائياً</button>
           </div>
         </div>
         <form class="panel-form" id="profileForm">
-          <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
-          <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
-          <label for="profileBioInput" data-i18n="profile.bioLabel">النبذة</label><textarea id="profileBioInput" maxlength="240" data-i18n-placeholder="profile.bioPlaceholder"></textarea>
-          <label for="profileLinkInput" data-i18n="profile.linkLabel">رابطك الشخصي</label><input id="profileLinkInput" type="url" placeholder="https://example.com" data-i18n-placeholder="profile.linkPlaceholder">
-          <label for="avatarInput" class="upload-label" data-i18n="profile.avatarLabel">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit" data-i18n="actions.save">حفظ التعديلات</button>
+          <h3>حدّث بياناتك</h3>
+          <label for="profileNameInput">اسم العرض</label><input id="profileNameInput" maxlength="50">
+          <label for="profileBioInput">النبذة</label><textarea id="profileBioInput" maxlength="240"></textarea>
+          <label for="profileLinkInput">رابطك الشخصي</label><input id="profileLinkInput" type="url" placeholder="https://example.com">
+          <label for="avatarInput" class="upload-label">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit">حفظ التعديلات</button>
         </form>
       </section>
     </main>
