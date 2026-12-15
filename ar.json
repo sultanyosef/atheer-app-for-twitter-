@@ -1,198 +1,271 @@
-{
-  "app": {
-    "eyebrow": "مساحتك اليومية",
-    "name": "أثير"
-  },
-  "auth": {
-    "eyebrow": "مساحتك العربية تبدأ هنا",
-    "welcomeTitle": "مرحباً بك في أثير",
-    "welcomeText": "سجّل الدخول أو أنشئ حسابك تلقائياً عبر Google، ثم شارك أفكارك ولحظاتك.",
-    "continueGoogle": "الدخول أو التسجيل باستخدام Google",
-    "haveAccount": "لدي حساب بالفعل",
-    "backToWelcome": "العودة",
-    "loginEyebrow": "مرحباً بعودتك",
-    "loginTitle": "تسجيل الدخول",
-    "loginText": "أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للمتابعة.",
-    "setupEyebrow": "خطوة أخيرة",
-    "setupTitle": "أنشئ بيانات دخولك",
-    "setupText": "اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.",
-    "continueToApp": "المتابعة إلى أثير",
-    "useAnotherAccount": "استخدام حساب Google آخر",
-    "continueGuest": "استكشاف أثير كزائر",
-    "privacyNote": "يمكنك إضافة كلمة مرور اختيارية لاحقاً، وتسجيل الخروج في أي وقت.",
-    "orContinue": "أو استخدم بيانات الدخول",
-    "usernameOrEmail": "اسم المستخدم أو البريد الإلكتروني",
-    "usernamePlaceholder": "اسم المستخدم أو البريد الإلكتروني",
-    "password": "كلمة المرور",
-    "passwordPlaceholder": "أدخل كلمة المرور",
-    "showPassword": "إظهار",
-    "hidePassword": "إخفاء",
-    "loginWithPassword": "تسجيل الدخول",
-    "forgotPassword": "نسيت كلمة المرور؟",
-    "resetPasswordPrompt": "اكتب اسم المستخدم أو البريد الإلكتروني لإرسال رابط إعادة التعيين.",
-    "resetPasswordSent": "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
-    "passwordLoginSuccess": "مرحباً بعودتك، {name}.",
-    "guestWelcome": "أهلاً بك. يمكنك استكشاف أثير الآن.",
-    "signIn": "تسجيل الدخول بحساب Google",
-    "signOut": "تسجيل الخروج",
-    "connecting": "جارٍ الاتصال بـ Google...",
-    "connected": "متصل بحساب Google: {name}",
-    "signedOut": "تم تسجيل الخروج من Google.",
-    "success": "مرحباً {name}، تم ربط حساب Google.",
-    "setupComplete": "تم إنشاء حسابك. أهلاً بك في أثير.",
-    "guestTitle": "أنت تتصفح كزائر",
-    "guestRestriction": "سجّل الدخول لتتمكن من النشر والتعليق والبث المباشر.",
-    "loginToContinue": "سجّل الدخول أولاً لتتمكن من النشر أو التفاعل أو بدء البث.",
-    "popupBlocked": "اسمح بالنافذة المنبثقة لإكمال تسجيل الدخول.",
-    "cancelled": "تم إلغاء تسجيل الدخول.",
-    "networkError": "تعذر الاتصال بـ Google. حاول مرة أخرى.",
-    "statusNotConnected": "لم يتم ربط حساب Google بعد.",
-    "config": "جارٍ تحويلك إلى Google لإكمال تسجيل الدخول...",
-    "missingConfig": "أضف رابط التطبيق المسموح به في Google Cloud Console أولاً.",
-    "firebaseMissing": "تعذر تشغيل Firebase. تحقق من تحميل إعدادات التطبيق.",
-    "firebaseError": "تعذر إكمال تسجيل الدخول عبر Firebase. حاول مرة أخرى.",
-    "originError": "هذا النطاق غير مضاف في Firebase. أضفه من Authentication ثم Settings ثم Authorized domains."
-  },
-  "account": {
-    "kicker": "دخولك الخاص",
-    "title": "اسم مستخدم وكلمة مرور",
-    "description": "أنشئ بيانات دخول إضافية بجانب Google لتستخدمها لاحقاً.",
-    "usernameLabel": "اسم المستخدم",
-    "usernamePlaceholder": "مثال: atheer_user",
-    "passwordLabel": "كلمة مرور جديدة",
-    "passwordPlaceholder": "6 أحرف على الأقل",
-    "confirmPasswordLabel": "تأكيد كلمة المرور",
-    "confirmPasswordPlaceholder": "أعد كتابة كلمة المرور",
-    "save": "حفظ بيانات الدخول",
-    "saved": "تم حفظ اسم المستخدم وكلمة المرور.",
-    "passwordRequired": "أدخل كلمة مرور لإنشاء تسجيل الدخول الإضافي.",
-    "usernameRules": "استخدم 3 إلى 32 حرفاً أو رقماً، من دون مسافات.",
-    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
-    "delete": "حذف الحساب نهائياً",
-    "deleteConfirm": "هل تريد حذف حسابك نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
-    "deleted": "تم حذف الحساب."
-  },
-  "nav": {
-    "profile": "الملف الشخصي",
-    "posts": "المنشورات",
-    "articles": "المقالات",
-    "videos": "الفيديوهات",
-    "live": "البث المباشر",
-    "logs": "السجلات"
-  },
-  "posts": {
-    "kicker": "مساحتك",
-    "title": "ما الجديد لديك؟",
-    "inputLabel": "اكتب منشوراً",
-    "inputPlaceholder": "شارك فكرة أو لحظة...",
-    "emptyTitle": "لا توجد منشورات بعد",
-    "emptyText": "ابدأ الحديث بفكرة صغيرة."
-  },
-  "articles": {
-    "kicker": "قراءة عميقة",
-    "title": "مقالات المجتمع",
-    "titleLabel": "عنوان المقال",
-    "titlePlaceholder": "عنوان واضح وجذاب",
-    "contentLabel": "محتوى المقال",
-    "contentPlaceholder": "اكتب تجربتك أو معرفتك هنا...",
-    "emptyTitle": "لا توجد مقالات",
-    "emptyText": "حوّل خبرتك إلى قصة مفيدة."
-  },
-  "videos": {
-    "kicker": "شاهد وشارك",
-    "title": "مقاطع الفيديو",
-    "titleLabel": "عنوان الفيديو",
-    "titlePlaceholder": "ما الذي سيشاهده الناس؟",
-    "urlLabel": "رابط الفيديو",
-    "urlPlaceholder": "https://...",
-    "emptyTitle": "لا توجد فيديوهات",
-    "emptyText": "أضف رابطاً لمقطع يستحق المشاهدة."
-  },
-  "live": {
-    "kicker": "حضورك الآن",
-    "title": "استوديو البث",
-    "cameraLabel": "مصدر الكاميرا",
-    "defaultCamera": "الكاميرا الافتراضية",
-    "previewHint": "فعّل الكاميرا لمعاينة البث",
-    "onAir": "مباشر الآن",
-    "start": "بدء البث",
-    "stopCamera": "إيقاف الكاميرا",
-    "ready": "جاهز للبث. سيُحفظ التسجيل في السجلات عند الإنهاء.",
-    "cameraReady": "الكاميرا جاهزة. اضغط بدء البث عندما تكون مستعداً.",
-    "cameraNumber": "كاميرا رقم {number}",
-    "finish": "إنهاء البث وحفظه",
-    "recording": "أنت على الهواء الآن. اضغط الإنهاء لحفظ التسجيل.",
-    "saved": "تم حفظ التسجيل في سجلات البث."
-  },
-  "logs": {
-    "kicker": "ذكرياتك",
-    "title": "سجلات البث",
-    "emptyTitle": "السجل فارغ",
-    "emptyText": "ستظهر تسجيلاتك هنا بعد إنهاء بث مباشر.",
-    "savedHint": "تم حفظ بيانات البث. يمكن مشاهدة التسجيل خلال هذه الجلسة.",
-    "recordTitle": "بث مباشر مسجل — {date}"
-  },
-  "profile": {
-    "kicker": "هويتك الرقمية",
-    "title": "الملف الشخصي",
-    "defaultName": "مستخدم أثير",
-    "defaultBio": "أشارك الأفكار والتجارب التي تستحق أن تُسمع.",
-    "emptyBio": "لم تُضف نبذة بعد.",
-    "avatarAlt": "الصورة الشخصية",
-    "editTitle": "حدّث بياناتك",
-    "nameLabel": "اسم العرض",
-    "namePlaceholder": "اكتب اسمك",
-    "bioLabel": "النبذة",
-    "bioPlaceholder": "عرّف الناس بك في سطرين...",
-    "linkLabel": "رابطك الشخصي",
-    "linkPlaceholder": "https://example.com",
-    "avatarLabel": "الصورة الشخصية"
-  },
-  "actions": {
-    "publish": "نشر المنشور",
-    "publishArticle": "نشر المقال",
-    "publishVideo": "إضافة الفيديو",
-    "save": "حفظ التعديلات",
-    "delete": "حذف"
-  },
-  "errors": {
-    "load": "تعذر تحميل بياناتك. حاول تحديث الصفحة.",
-    "save": "تعذر حفظ التغيير. تحقق من المساحة المتاحة وحاول مجدداً.",
-    "requiredPost": "اكتب شيئاً قبل النشر.",
-    "requiredArticle": "أكمل عنوان المقال ومحتواه.",
-    "requiredVideo": "أدخل عنواناً ورابطاً صحيحاً يبدأ بـ https:// أو http://.",
-    "invalidLink": "يجب أن يبدأ الرابط بـ https:// أو http://.",
-    "avatar": "تعذر قراءة الصورة. اختر صورة أخرى.",
-    "camera": "لم نتمكن من تشغيل الكاميرا. تحقق من الإذن أو استخدم جهازاً آخر.",
-    "recorder": "المتصفح لا يدعم تسجيل الفيديو في هذا الجهاز.",
-    "auth": "تعذر التحقق من تسجيل الدخول. حاول مرة أخرى.",
-    "firebase": "تعذر الاتصال بقاعدة البيانات. تحقق من إعدادات Firebase.",
-    "delete": "لا يمكنك حذف هذا المحتوى أو تعذر حذفه.",
-    "upload": "تعذر رفع الملف. حاول اختيار ملف أصغر.",
-    "requiredCredentials": "أدخل اسم المستخدم وكلمة المرور.",
-    "authDisabled": "تسجيل الدخول بكلمة المرور غير مفعّل في Firebase. فعّل Email/Password من Authentication ثم Sign-in method.",
-    "wrongCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
-    "weakPassword": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
-    "emailExists": "بيانات الدخول موجودة مسبقاً.",
-    "recentLogin": "لأسباب أمنية، سجّل الدخول من Google مرة أخرى ثم حاول.",
-    "usernameTaken": "اسم المستخدم مستخدم بالفعل.",
-    "invalidUsername": "اسم المستخدم يجب أن يكون من 3 إلى 32 حرفاً أو رقماً ومن دون مسافات.",
-    "accountDelete": "تعذر حذف الحساب. سجّل الدخول من Google مرة أخرى ثم حاول.",
-    "resetMissing": "لم نجد هذا الاسم. استخدم البريد الإلكتروني المرتبط بالحساب."
-  },
-  "success": {
-    "post": "تم نشر منشورك.",
-    "article": "تم نشر مقالك.",
-    "video": "تمت إضافة الفيديو.",
-    "deleted": "تم حذف العنصر.",
-    "profile": "تم تحديث ملفك الشخصي.",
-    "live": "تم إنهاء البث وحفظه في السجلات."
-  },
-  "seed": {
-    "author": "فريق أثير",
-    "post": "مرحباً بك في أثير. هذه مساحتك لمشاركة الأفكار، القصص، واللحظات التي تهمك.",
-    "postTwo": "خذ نفساً عميقاً، اكتب فكرة واحدة، ودع الحوار يبدأ.",
-    "articleTitle": "كيف نصنع مساحة رقمية ألطف؟",
-    "articleContent": "تبدأ المجتمعات الجميلة من تفاصيل بسيطة: الإصغاء، مشاركة المعرفة، وترك مساحة للاختلاف باحترام."
+function usernameKey(value) {
+  return String(value || '').trim().toLocaleLowerCase('ar');
+}
+
+function validUsername(value) {
+  return /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u.test(String(value || '').trim());
+}
+
+function validEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+}
+
+export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, requireAuthentication, renderProfile, authErrorKey, onAccountReady }) {
+  async function resolveLoginEmail(identifier) {
+    const value = String(identifier || '').trim();
+    if (value.includes('@')) return value.toLowerCase();
+    const key = usernameKey(value);
+    if (!key) throw new Error('username_missing');
+    try {
+      const alias = await state.db.collection('usernames').doc(key).get();
+      if (alias.exists && alias.data()?.email) return alias.data().email;
+      const snapshot = await state.db.collection('users').where('usernameLower', '==', key).limit(1).get();
+      if (!snapshot.empty && snapshot.docs[0].data()?.email) return snapshot.docs[0].data().email;
+    } catch (error) {
+      console.error('Could not resolve username:', error);
+      throw new Error('username_lookup');
+    }
+    throw new Error('username_not_found');
   }
+
+  function credentialErrorKey(error) {
+    if (['username_not_found', 'username_lookup'].includes(error?.message)) return 'errors.wrongCredentials';
+    if (error?.message === 'username_missing') return 'errors.requiredCredentials';
+    if (error?.message === 'username_taken') return 'errors.usernameTaken';
+    return authErrorKey(error);
+  }
+
+  async function saveUsername(user, username) {
+    const key = usernameKey(username);
+    const userReference = state.db.collection('users').doc(user.uid);
+    const previousKey = usernameKey(state.profile?.username);
+    const profileData = { username, usernameLower: key, email: user.email || '' };
+
+    await userReference.set(profileData, { merge: true });
+
+    try {
+      const aliasReference = state.db.collection('usernames').doc(key);
+      const existing = await aliasReference.get();
+      if (existing.exists && existing.data()?.uid !== user.uid) throw new Error('username_taken');
+      if (previousKey && previousKey !== key) {
+        await state.db.collection('usernames').doc(previousKey).delete().catch(() => {});
+      }
+      await aliasReference.set({ uid: user.uid, email: user.email || '', username, usernameLower: key }, { merge: true });
+    } catch (error) {
+      if (error?.message === 'username_taken') throw error;
+      console.warn('Optional username alias was not saved:', error);
+    }
+  }
+
+  async function registerWithEmail(event) {
+    event.preventDefault();
+    const username = byId('registerUsername')?.value.trim() || '';
+    const email = byId('registerEmail')?.value.trim().toLowerCase() || '';
+    const password = byId('registerPassword')?.value || '';
+    const confirmation = byId('registerPasswordConfirm')?.value || '';
+
+    if (!validUsername(username)) return showAuthMessage(t('errors.invalidUsername'));
+    if (!validEmail(email)) return showAuthMessage(t('errors.invalidEmail') || 'أدخل بريداً إلكترونياً صحيحاً.');
+    if (password.length < 6) return showAuthMessage(t('errors.weakPassword'));
+    if (password !== confirmation) return showAuthMessage(t('account.passwordMismatch'));
+
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    state.accountSetupInProgress = true;
+    showAuthMessage('');
+
+    try {
+      const key = usernameKey(username);
+      const aliasSnapshot = await state.db.collection('usernames').doc(key).get().catch(() => null);
+      if (aliasSnapshot?.exists) throw new Error('username_taken');
+
+      const credential = await state.auth.createUserWithEmailAndPassword(email, password);
+      const user = credential.user;
+      state.user = user;
+
+      await user.updateProfile({ displayName: username }).catch(() => {});
+      await state.db.collection('users').doc(user.uid).set({
+        name: username,
+        username,
+        usernameLower: key,
+        email,
+        bio: '',
+        link: '',
+        avatar: '',
+        createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      await saveUsername(user, username);
+      state.profile = { name: username, username, usernameLower: key, email, bio: '', link: '', avatar: '' };
+      renderProfile();
+      showToast('auth.setupComplete');
+      await onAccountReady?.();
+    } catch (error) {
+      console.error('Registration failed:', error);
+      const key = credentialErrorKey(error);
+      showAuthMessage(t(key));
+      showToast(key);
+    } finally {
+      state.accountSetupInProgress = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function signInWithPassword(event) {
+    event.preventDefault();
+    const identifier = byId('loginIdentifier')?.value.trim();
+    const password = byId('loginPassword')?.value || '';
+    if (!identifier || !password) return showAuthMessage(t('errors.requiredCredentials'));
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    showAuthMessage('');
+    try {
+      const email = await resolveLoginEmail(identifier);
+      const result = await state.auth.signInWithEmailAndPassword(email, password);
+      showToast('auth.passwordLoginSuccess', { name: result.user.displayName || identifier });
+    } catch (error) {
+      console.error('Password sign-in failed:', error);
+      const key = credentialErrorKey(error);
+      showAuthMessage(t(key));
+      showToast(key);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function sendPasswordReset() {
+    const input = byId('loginIdentifier');
+    const identifier = input?.value.trim() || '';
+    if (!identifier) {
+      showAuthMessage(t('auth.resetPasswordPrompt'));
+      input?.focus();
+      return;
+    }
+    try {
+      const email = await resolveLoginEmail(identifier);
+      await state.auth.sendPasswordResetEmail(email);
+      showAuthMessage(t('auth.resetPasswordSent'));
+      showToast('auth.resetPasswordSent');
+    } catch (error) {
+      console.error('Password reset failed:', error);
+      const key = error?.message === 'username_not_found' ? 'errors.resetMissing' : credentialErrorKey(error);
+      showAuthMessage(t(key));
+      showToast(key);
+    }
+  }
+
+  function togglePasswordVisibility(event) {
+    const button = event.currentTarget;
+    const input = byId(button.dataset.target);
+    if (!input) return;
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    button.classList.toggle('is-visible', !visible);
+    button.setAttribute('aria-label', t(visible ? 'auth.showPassword' : 'auth.hidePassword'));
+  }
+
+  function fieldsFor(form) {
+    const setup = form?.id === 'accountSetupAuthForm';
+    return {
+      username: byId(setup ? 'authAccountUsername' : 'accountUsername'),
+      password: byId(setup ? 'authAccountPassword' : 'accountPassword'),
+      confirmation: byId(setup ? 'authAccountPasswordConfirm' : 'accountPasswordConfirm')
+    };
+  }
+
+  async function saveAccountCredentials(event) {
+    event.preventDefault();
+    const user = state.auth?.currentUser || state.user;
+    if (!user) {
+      requireAuthentication();
+      return;
+    }
+    state.user = user;
+    const form = event.currentTarget;
+    const fields = fieldsFor(form);
+    const username = fields.username?.value.trim() || '';
+    const password = fields.password?.value || '';
+    const confirmation = fields.confirmation?.value || '';
+    const isSetup = form.id === 'accountSetupAuthForm';
+    const hasPasswordProvider = user.providerData?.some((provider) => provider.providerId === 'password');
+
+    if (!validUsername(username)) return showAuthMessage(t('errors.invalidUsername'));
+    if (!password && !hasPasswordProvider) return showAuthMessage(t('account.passwordRequired'));
+    if (password.length > 0 && password.length < 6) return showAuthMessage(t('errors.weakPassword'));
+    if (password && password !== confirmation) return showAuthMessage(t('account.passwordMismatch'));
+
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    state.accountSetupInProgress = true;
+    showAuthMessage('');
+
+    try {
+      if (password && !hasPasswordProvider) {
+        const credential = window.firebase.auth.EmailAuthProvider.credential(user.email, password);
+        try {
+          await user.linkWithCredential(credential);
+        } catch (error) {
+          if (error?.code === 'auth/provider-already-linked') {
+            // Continue saving profile details.
+          } else if (error?.code === 'auth/requires-recent-login') {
+            showAuthMessage(t('errors.recentLogin'));
+            showToast('errors.recentLogin');
+            return;
+          } else {
+            throw error;
+          }
+        }
+      } else if (password && !isSetup && hasPasswordProvider) {
+        try {
+          await user.updatePassword(password);
+        } catch (error) {
+          if (error?.code === 'auth/requires-recent-login') {
+            showAuthMessage(t('errors.recentLogin'));
+            showToast('errors.recentLogin');
+            return;
+          }
+          throw error;
+        }
+      }
+
+      await saveUsername(user, username);
+      state.profile = { ...(state.profile || {}), username };
+      renderProfile();
+      if (fields.password) fields.password.value = '';
+      if (fields.confirmation) fields.confirmation.value = '';
+      showToast(isSetup ? 'auth.setupComplete' : 'account.saved');
+      if (isSetup) await onAccountReady?.();
+    } catch (error) {
+      console.error('Could not save account credentials:', error);
+      const key = credentialErrorKey(error);
+      showAuthMessage(t(key));
+      showToast(key);
+    } finally {
+      state.accountSetupInProgress = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function deleteAccount() {
+    if (!state.user || !window.confirm(t('account.deleteConfirm'))) return;
+    const uidToDelete = state.user.uid;
+    const oldUsername = usernameKey(state.profile?.username);
+    try {
+      await state.user.delete();
+      if (oldUsername) await state.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+      await state.db.collection('users').doc(uidToDelete).delete().catch(() => {});
+      showToast('account.deleted');
+    } catch (error) {
+      console.error('Could not delete account:', error);
+      showToast(error?.code === 'auth/requires-recent-login' ? 'errors.recentLogin' : 'errors.accountDelete');
+    }
+  }
+
+  byId('emailRegisterForm')?.addEventListener('submit', registerWithEmail);
+  byId('credentialsLoginForm')?.addEventListener('submit', signInWithPassword);
+  byId('forgotPasswordButton')?.addEventListener('click', sendPasswordReset);
+  document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', togglePasswordVisibility));
+  byId('accountSetupForm')?.addEventListener('submit', saveAccountCredentials);
+  byId('accountSetupAuthForm')?.addEventListener('submit', saveAccountCredentials);
+  byId('deleteAccountButton')?.addEventListener('click', deleteAccount);
 }
