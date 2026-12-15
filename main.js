@@ -1,5 +1,5 @@
 import { bindAccountAuth } from './account-auth.js';
-import { authErrorKey, initializeFirebase, keepAuthSession, resolveRedirectSignIn, signIn, signOut } from './firebase-auth.js';
+import { authErrorKey, initializeFirebase, keepAuthSession, resolveRedirectSignIn, signOut } from './firebase-auth.js';
 
 const state = {
   user: null,
@@ -23,16 +23,16 @@ const state = {
 };
 
 const fallbackMessages = {
-  'auth.connecting': 'جارٍ الاتصال بـ Google...',
   'auth.firebaseError': 'تعذر إكمال تسجيل الدخول عبر Firebase. حاول مرة أخرى.',
   'auth.loginToContinue': 'سجّل الدخول أولاً لتتمكن من النشر أو التفاعل أو بدء البث.',
-  'errors.recentLogin': 'انتهت جلسة الأمان. سجّل الدخول إلى Google مرة أخرى ثم أعد المحاولة.',
-  'errors.requiredCredentials': 'أدخل اسم المستخدم وكلمة المرور.',
+  'errors.recentLogin': 'انتهت جلسة الأمان. سجّل الدخول مرة أخرى ثم أعد المحاولة.',
+  'errors.requiredCredentials': 'أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور.',
   'errors.invalidUsername': 'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفاً ومن دون مسافات.',
+  'errors.invalidEmail': 'أدخل بريداً إلكترونياً صحيحاً.',
   'errors.weakPassword': 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
   'errors.usernameTaken': 'اسم المستخدم مستخدم بالفعل.',
-  'errors.wrongCredentials': 'اسم المستخدم أو كلمة المرور غير صحيحة.',
-  'account.passwordRequired': 'أدخل كلمة مرور لإنشاء تسجيل الدخول الإضافي.',
+  'errors.wrongCredentials': 'اسم المستخدم أو البريد أو كلمة المرور غير صحيحة.',
+  'account.passwordRequired': 'أدخل كلمة مرور لإنشاء تسجيل الدخول.',
   'account.passwordMismatch': 'كلمتا المرور غير متطابقتين.'
 };
 let fallbackCatalog = {};
@@ -73,14 +73,20 @@ function setWorkspaceAccess(isAuthorized) {
   if (isAuthorized) showAuthMessage('');
 }
 
-function showAuthView(view) { const activeId = ({ welcome: 'authWelcomeView', login: 'authLoginView', setup: 'authSetupView' })[view] || 'authWelcomeView'; document.querySelectorAll('.auth-view').forEach((node) => { node.hidden = node.id !== activeId; }); if (view !== 'setup') showAuthMessage(''); }
+function showAuthView(view) {
+  const activeId = ({ welcome: 'authWelcomeView', login: 'authLoginView', setup: 'authSetupView' })[view] || 'authWelcomeView';
+  document.querySelectorAll('.auth-view').forEach((node) => { node.hidden = node.id !== activeId; });
+  if (view !== 'setup') showAuthMessage('');
+}
 
 function isAuthenticated() { return Boolean(state.user); }
 
 function requireAuthentication() {
   if (isAuthenticated()) return true;
   showToast('auth.loginToContinue');
-  byId('welcomeGoogleButton')?.focus();
+  setWorkspaceAccess(false);
+  showAuthView('login');
+  byId('loginIdentifier')?.focus();
   return false;
 }
 
@@ -447,8 +453,8 @@ function renderProfile() {
   if (bioInput) bioInput.value = profile.bio || '';
   if (linkInput) linkInput.value = profile.link || '';
   if (usernameInput) usernameInput.value = profile.username || '';
-  const status = byId('googleAuthStatus');
-  if (status && state.user) status.textContent = t('auth.connected', { name: state.user.displayName || state.user.email || 'Google' });
+  const status = byId('emailAuthStatus') || byId('googleAuthStatus');
+  if (status && state.user) status.textContent = t('auth.connected', { name: state.user.displayName || state.user.email || '' });
 }
 
 async function submitProfile(event) {
@@ -468,7 +474,7 @@ async function submitProfile(event) {
     }
     const nextProfile = { name, bio, link, avatar };
     await state.db.collection('users').doc(state.user.uid).set(nextProfile, { merge: true });
-    state.profile = nextProfile;
+    state.profile = { ...state.profile, ...nextProfile };
     renderProfile();
     renderAll();
     showToast('success.profile');
@@ -607,9 +613,13 @@ function switchTab(tab) {
 function bindEvents() {
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
-  byId('welcomeGoogleButton')?.addEventListener('click', () => signIn(state, t, byId, showAuthMessage, showToast));
-  byId('openLoginButton')?.addEventListener('click', () => showAuthView('login')); byId('backToWelcomeButton')?.addEventListener('click', () => showAuthView('welcome')); byId('authSetupSignOutButton')?.addEventListener('click', () => signOut(state, showToast));
-  byId('authGuardButton')?.addEventListener('click', () => signIn(state, t, byId, showAuthMessage, showToast));
+  byId('openLoginButton')?.addEventListener('click', () => showAuthView('login'));
+  byId('backToWelcomeButton')?.addEventListener('click', () => showAuthView('welcome'));
+  byId('authSetupSignOutButton')?.addEventListener('click', () => signOut(state, showToast));
+  byId('authGuardButton')?.addEventListener('click', () => {
+    setWorkspaceAccess(false);
+    showAuthView('login');
+  });
   byId('logoutButton')?.addEventListener('click', () => signOut(state, showToast));
   byId('postForm')?.addEventListener('submit', submitPost);
   byId('articleForm')?.addEventListener('submit', submitArticle);
