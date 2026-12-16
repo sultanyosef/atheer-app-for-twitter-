@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء حساب</title>
+  <title>تسجيل الدخول وإنشاء حساب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -215,39 +215,31 @@
 
         <div class="view active" id="signupView">
           <h2>إنشاء حساب</h2>
-          <p class="subtitle">أدخل بريدك وسنرسل إليك رابط التحقق أولًا.</p>
+          <p class="subtitle">أدخل بياناتك لإنشاء الحساب، ثم أكّد بريدك الإلكتروني.</p>
           <form id="signupForm">
+            <div class="field">
+              <label for="signupName">اسم المستخدم</label>
+              <input id="signupName" name="name" type="text" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-\u0600-\u06FF]+" placeholder="مثال: ahmed_123" required>
+            </div>
             <div class="field">
               <label for="signupEmail">البريد الإلكتروني</label>
               <input id="signupEmail" name="email" type="email" dir="ltr" placeholder="name@example.com" required>
             </div>
-            <button class="primary" type="submit">إرسال رابط التحقق</button>
-          </form>
-        </div>
-
-        <div class="view" id="setupView">
-          <h2>إكمال الحساب</h2>
-          <p class="subtitle">تم التحقق من بريدك الإلكتروني، أنشئ الآن بيانات الدخول.</p>
-          <form id="setupForm">
             <div class="field">
-              <label for="setupName">اسم المستخدم</label>
-              <input id="setupName" name="name" type="text" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-\u0600-\u06FF]+" placeholder="مثال: ahmed_123" required>
-            </div>
-            <div class="field">
-              <label for="setupPassword">كلمة المرور</label>
+              <label for="signupPassword">كلمة المرور</label>
               <div class="input-wrap">
-                <input id="setupPassword" class="password-input" name="password" type="password" dir="ltr" minlength="6" placeholder="6 أحرف أو أكثر" required>
-                <button class="eye" type="button" data-toggle="setupPassword" aria-label="إظهار كلمة المرور">◉</button>
+                <input id="signupPassword" class="password-input" name="password" type="password" dir="ltr" minlength="6" placeholder="6 أحرف أو أكثر" required>
+                <button class="eye" type="button" data-toggle="signupPassword" aria-label="إظهار كلمة المرور">◉</button>
               </div>
             </div>
             <div class="field">
-              <label for="setupPasswordConfirm">إعادة كلمة المرور</label>
+              <label for="signupPasswordConfirm">إعادة كلمة المرور</label>
               <div class="input-wrap">
-                <input id="setupPasswordConfirm" class="password-input" name="passwordConfirm" type="password" dir="ltr" minlength="6" placeholder="أعد كتابة كلمة المرور" required>
-                <button class="eye" type="button" data-toggle="setupPasswordConfirm" aria-label="إظهار كلمة المرور">◉</button>
+                <input id="signupPasswordConfirm" class="password-input" name="passwordConfirm" type="password" dir="ltr" minlength="6" placeholder="أعد كتابة كلمة المرور" required>
+                <button class="eye" type="button" data-toggle="signupPasswordConfirm" aria-label="إظهار كلمة المرور">◉</button>
               </div>
             </div>
-            <button class="primary" type="submit">حفظ وإنشاء الحساب</button>
+            <button class="primary" type="submit">إنشاء الحساب وإرسال رابط التحقق</button>
           </form>
         </div>
 
@@ -322,7 +314,6 @@
     const verificationView = $("verificationView");
     const dashboardView = $("dashboardView");
     const message = $("message");
-    let completingEmailSignUp = false;
 
     function showMessage(text, type = "") {
       message.textContent = text;
@@ -351,6 +342,8 @@
         "auth/operation-not-allowed": "تسجيل الدخول بالبريد غير مفعّل في Firebase.",
         "auth/unauthorized-domain": "النطاق غير مصرح به في إعدادات Firebase.",
         "auth/configuration-not-found": "إعدادات Firebase غير مكتملة. فعّل مزود البريد الإلكتروني في Authentication.",
+        "permission-denied": "تعذر حفظ اسم المستخدم. تحقق من صلاحيات قاعدة Firestore.",
+        "firestore/permission-denied": "تعذر حفظ اسم المستخدم. تحقق من صلاحيات قاعدة Firestore.",
         "auth/missing-email": "يرجى إدخال البريد الإلكتروني."
       };
       if (error?.code && messages[error.code]) return messages[error.code];
@@ -381,62 +374,58 @@
     $("signupForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = event.currentTarget.querySelector("button[type=submit]");
+      const name = $("signupName").value.trim();
       const email = $("signupEmail").value.trim();
-      button.disabled = true;
-      showMessage("");
-      try {
-        const temporaryPassword = Array.from(window.crypto.getRandomValues(new Uint32Array(8)))
-          .map((value) => value.toString(36))
-          .join("") + "Aa1!";
-        const credential = await auth.createUserWithEmailAndPassword(email, temporaryPassword);
-        await credential.user.sendEmailVerification();
-        switchView("verification");
-        $("verificationText").textContent = `أرسلنا رابط التحقق إلى ${email}. افتح البريد واضغط على رابط التحقق ثم ارجع واضغط "تحقق الآن".`;
-        window.localStorage.setItem("pendingVerificationEmail", email);
-      } catch (error) {
-        showMessage(errorText(error), "error");
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    $("setupForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const button = event.currentTarget.querySelector("button[type=submit]");
-      const name = $("setupName").value.trim();
-      const password = $("setupPassword").value;
-      const passwordConfirm = $("setupPasswordConfirm").value;
+      const password = $("signupPassword").value;
+      const passwordConfirm = $("signupPasswordConfirm").value;
       if (password !== passwordConfirm) {
         showMessage("كلمتا المرور غير متطابقتين.", "error");
         return;
       }
-      if (!auth.currentUser) {
-        showMessage("انتهت جلسة التحقق. افتح رابط البريد مرة أخرى.", "error");
-        return;
-      }
-      const usernameKey = name.normalize("NFKC").toLowerCase();
       button.disabled = true;
       showMessage("");
+      let user;
       try {
-        await auth.currentUser.updatePassword(password);
+        const credential = await auth.createUserWithEmailAndPassword(email, password);
+        user = credential.user;
+        const usernameKey = name.normalize("NFKC").toLowerCase();
         const usernameRef = db.collection("usernames").doc(usernameKey);
         await db.runTransaction(async (transaction) => {
           const snapshot = await transaction.get(usernameRef);
           if (snapshot.exists) throw new Error("username-taken");
           transaction.set(usernameRef, {
-            email: auth.currentUser.email,
-            uid: auth.currentUser.uid,
+            email: user.email,
+            uid: user.uid,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         });
-        await auth.currentUser.updateProfile({ displayName: name });
-        window.localStorage.removeItem("pendingVerificationEmail");
-        completingEmailSignUp = false;
-        showDashboard(auth.currentUser);
+        await user.updateProfile({ displayName: name });
+        window.localStorage.setItem("pendingVerificationEmail", email);
+        switchView("verification");
+        try {
+          await user.sendEmailVerification();
+          $("verificationText").textContent = `تم إنشاء حسابك. أرسلنا رابط التحقق إلى ${email}. افتح الرابط ثم ارجع واضغط "تحقق الآن".`;
+        } catch (error) {
+          showMessage(errorText(error), "error");
+          $("verificationText").textContent = `تم إنشاء حسابك، لكن تعذر إرسال رابط التحقق إلى ${email}. اضغط إعادة إرسال الرابط.`;
+        }
       } catch (error) {
-        showMessage(error.message === "username-taken"
-          ? "اسم المستخدم مستخدم بالفعل؛ اختر اسمًا آخر."
-          : errorText(error), "error");
+        if (error.message === "username-taken") {
+          if (user) {
+            try {
+              await user.delete();
+            } catch (cleanupError) {
+              console.error("Could not remove account after username conflict:", cleanupError);
+            }
+          }
+          showMessage("اسم المستخدم مستخدم بالفعل؛ اختر اسمًا آخر.", "error");
+        } else if (user) {
+          window.localStorage.setItem("pendingVerificationEmail", email);
+          switchView("verification");
+          $("verificationText").textContent = `تم إنشاء الحساب، لكن تعذر إكمال حفظ بياناته. ${errorText(error)}`;
+        } else {
+          showMessage(errorText(error), "error");
+        }
       } finally {
         button.disabled = false;
       }
@@ -512,11 +501,8 @@
       }
       await user.reload();
       if (user.emailVerified) {
-        completingEmailSignUp = true;
-        switchView("auth");
-        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
-        $("setupView").classList.add("active");
-        showMessage("");
+        window.localStorage.removeItem("pendingVerificationEmail");
+        showDashboard(user);
       } else {
         showMessage("لم يتم التحقق بعد. افتح رابط البريد وأعد المحاولة.", "error");
       }
@@ -544,10 +530,7 @@
         return;
       }
       if (pendingVerification && user.emailVerified) {
-        switchView("auth");
-        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
-        $("setupView").classList.add("active");
-        return;
+        window.localStorage.removeItem("pendingVerificationEmail");
       }
       if (user.emailVerified) showDashboard(user);
       else switchView("verification");
