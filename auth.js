@@ -6,6 +6,8 @@ let passwordLogin = false;
 // هل دخل المستخدم للتو بكلمة مروره؟
 export const usedPassword = () => passwordLogin;
 
+// النص حسب لغة التطبيق
+const L = (ar, en) => (window.miniappI18n?.lang === 'en' ? en : ar);
 const $ = (id) => document.getElementById(id);
 const USERNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u;
 const usernameKey = (v) => String(v || '').trim().toLocaleLowerCase('ar');
@@ -20,21 +22,23 @@ function message(text) {
 }
 
 const ERRORS = {
-  'auth/email-already-in-use': 'هذا البريد مسجل. ادخل من "لدي حساب مسبقاً" أو استخدم "نسيت كلمة المرور".',
-  'auth/quota-exceeded': 'بلغ الموقع الحد اليومي للرسائل. حاول غداً.',
-  'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
-  'auth/invalid-credential': 'بيانات الدخول غير صحيحة.',
-  'auth/wrong-password': 'بيانات الدخول غير صحيحة.',
-  'auth/user-not-found': 'بيانات الدخول غير صحيحة.',
-  'auth/invalid-action-code': 'الرابط منتهي أو استُخدم من قبل. اطلب رابطاً جديداً.',
-  'auth/expired-action-code': 'انتهت صلاحية الرابط. اطلب رابطاً جديداً.',
-  'auth/weak-password': 'كلمة المرور ضعيفة.',
-  'auth/too-many-requests': 'محاولات كثيرة. حاول لاحقاً.',
-  'auth/network-request-failed': 'تعذر الاتصال بالشبكة.',
-  'auth/operation-not-allowed': 'طريقة الدخول غير مفعّلة في Firebase.',
-  'auth/unauthorized-continue-uri': 'نطاق الموقع غير مضاف في Firebase.',
-  'auth/requires-recent-login': 'انتهت الجلسة. سجّل الخروج ثم اطلب رابطاً جديداً.'
+  'auth/email-already-in-use': ['هذا البريد مسجل. ادخل من "لدي حساب مسبقاً" أو استخدم "نسيت كلمة المرور".', 'This email is already registered. Sign in or use Forgot password.'],
+  'auth/quota-exceeded': ['بلغ الموقع الحد اليومي للرسائل. حاول غداً.', 'Daily email limit reached. Try again tomorrow.'],
+  'auth/invalid-email': ['البريد الإلكتروني غير صحيح.', 'Invalid email address.'],
+  'auth/invalid-credential': [L('بيانات الدخول غير صحيحة.', 'Wrong sign-in details.'), 'Wrong sign-in details.'],
+  'auth/wrong-password': [L('بيانات الدخول غير صحيحة.', 'Wrong sign-in details.'), 'Wrong sign-in details.'],
+  'auth/user-not-found': [L('بيانات الدخول غير صحيحة.', 'Wrong sign-in details.'), 'Wrong sign-in details.'],
+  'auth/invalid-action-code': ['الرابط منتهي أو استُخدم من قبل. اطلب رابطاً جديداً.', 'This link has expired or was already used.'],
+  'auth/expired-action-code': ['انتهت صلاحية الرابط. اطلب رابطاً جديداً.', 'This link has expired.'],
+  'auth/weak-password': ['كلمة المرور ضعيفة.', 'Weak password.'],
+  'auth/too-many-requests': ['محاولات كثيرة. حاول لاحقاً.', 'Too many attempts. Try later.'],
+  'auth/network-request-failed': ['تعذر الاتصال بالشبكة.', 'Network error.'],
+  'auth/operation-not-allowed': ['طريقة الدخول غير مفعّلة في Firebase.', 'This sign-in method is disabled in Firebase.'],
+  'auth/unauthorized-continue-uri': ['نطاق الموقع غير مضاف في Firebase.', 'This domain is not authorized in Firebase.'],
+  'auth/requires-recent-login': ['انتهت الجلسة. سجّل الخروج ثم اطلب رابطاً جديداً.', 'Session expired. Sign out and sign in again.']
 };
+
+const errorText = (code) => (ERRORS[code] ? L(...ERRORS[code]) : null);
 
 function onSubmit(formId, handler) {
   $(formId).addEventListener('submit', async (event) => {
@@ -46,7 +50,7 @@ function onSubmit(formId, handler) {
       await handler();
     } catch (error) {
       console.error(error);
-      message(ERRORS[error.code] || error.userMessage || 'حدث خطأ. حاول مرة أخرى.');
+      message(errorText(error.code) || error.userMessage || L('حدث خطأ. حاول مرة أخرى.', 'Something went wrong. Try again.'));
     } finally {
       button.disabled = false;
     }
@@ -58,9 +62,9 @@ const fail = (userMessage) => Object.assign(new Error(userMessage), { userMessag
 async function resolveEmail(identifier) {
   const value = usernameKey(identifier);
   if (value.includes('@')) return value;
-  if (!USERNAME_RE.test(value)) throw fail('بيانات الدخول غير صحيحة.');
+  if (!USERNAME_RE.test(value)) throw fail(L('بيانات الدخول غير صحيحة.', 'Wrong sign-in details.'));
   const snap = await db.collection('usernames').doc(value).get();
-  if (!snap.exists) throw fail('بيانات الدخول غير صحيحة.');
+  if (!snap.exists) throw fail(L('بيانات الدخول غير صحيحة.', 'Wrong sign-in details.'));
   return snap.data().email;
 }
 
@@ -73,7 +77,8 @@ function sendVerification() {
 export function bindEmailAuth(options) {
   auth = window.firebase.auth();
   db = window.firebase.firestore();
-  auth.languageCode = 'ar';
+  auth.languageCode = window.miniappI18n?.lang || 'ar';
+  window.addEventListener('langchange', () => { auth.languageCode = window.miniappI18n.lang; message(''); });
   onReady = options.onReady;
 
   // 1) إنشاء الحساب وإرسال رابط التوثيق
@@ -88,7 +93,7 @@ export function bindEmailAuth(options) {
   // 2) بعد الضغط على الرابط
   onSubmit('verifyForm', async () => {
     await auth.currentUser.reload();
-    if (!auth.currentUser.emailVerified) throw fail('لم يتم التوثيق بعد. افتح الرابط في بريدك ثم اضغط متابعة.');
+    if (!auth.currentUser.emailVerified) throw fail(L('لم يتم التوثيق بعد. افتح الرابط في بريدك ثم اضغط متابعة.', 'Not verified yet. Open the link in your email, then press Continue.'));
     await onReady();
   });
 
@@ -96,9 +101,9 @@ export function bindEmailAuth(options) {
     event.target.disabled = true;
     try {
       await sendVerification();
-      message('أعدنا إرسال الرسالة.');
+      message(L('أعدنا إرسال الرسالة.', 'Email sent again.'));
     } catch (error) {
-      message(ERRORS[error.code] || 'تعذر الإرسال. حاول لاحقاً.');
+      message(errorText(error.code) || L('تعذر الإرسال. حاول لاحقاً.', 'Could not send. Try later.'));
     }
     setTimeout(() => { event.target.disabled = false; }, 30000);
   });
@@ -109,18 +114,18 @@ export function bindEmailAuth(options) {
     const username = $('newUsername').value.trim();
     const key = usernameKey(username);
     const password = $('newPassword').value;
-    if (!USERNAME_RE.test(username)) throw fail('اسم المستخدم: من 3 إلى 32 حرفاً أو رقماً، ويمكن استخدام . _ -');
-    if (password.length < 8) throw fail('كلمة المرور 8 أحرف على الأقل.');
-    if (password !== $('newPasswordConfirm').value) throw fail('كلمتا المرور غير متطابقتين.');
+    if (!USERNAME_RE.test(username)) throw fail(L('اسم المستخدم: من 3 إلى 32 حرفاً أو رقماً، ويمكن استخدام . _ -', 'Username: 3 to 32 letters or numbers; . _ - allowed.'));
+    if (password.length < 8) throw fail(L('كلمة المرور 8 أحرف على الأقل.', 'Password must be at least 8 characters.'));
+    if (password !== $('newPasswordConfirm').value) throw fail(L('كلمتا المرور غير متطابقتين.', 'Passwords do not match.'));
 
     const nameRef = db.collection('usernames').doc(key);
     const existing = await nameRef.get();
-    if (existing.exists && existing.data().uid !== user.uid) throw fail('اسم المستخدم محجوز.');
+    if (existing.exists && existing.data().uid !== user.uid) throw fail(L('اسم المستخدم محجوز.', 'Username is taken.'));
 
     await user.updatePassword(password);
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(nameRef);
-      if (snap.exists && snap.data().uid !== user.uid) throw fail('اسم المستخدم محجوز.');
+      if (snap.exists && snap.data().uid !== user.uid) throw fail(L('اسم المستخدم محجوز.', 'Username is taken.'));
       if (!snap.exists) tx.set(nameRef, { uid: user.uid, email: user.email, username, usernameLower: key });
       tx.set(db.collection('users').doc(user.uid), { name: username, username, usernameLower: key, email: user.email, passwordSet: true }, { merge: true });
     });
@@ -141,7 +146,7 @@ export function bindEmailAuth(options) {
 
   // نسيت كلمة المرور
   onSubmit('resetForm', async () => {
-    const done = 'إذا كان الحساب مسجلاً فستصلك رسالة لإعادة تعيين كلمة المرور.';
+    const done = L('إذا كان الحساب مسجلاً فستصلك رسالة لإعادة تعيين كلمة المرور.', 'If the account exists, you will receive a reset email.');
     try {
       await auth.sendPasswordResetEmail(await resolveEmail($('resetIdentifier').value));
     } catch (error) {
