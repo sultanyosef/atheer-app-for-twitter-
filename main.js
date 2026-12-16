@@ -1,5 +1,12 @@
 import { bindAccountAuth } from './account-auth.js';
-import { authErrorKey, initializeFirebase, keepAuthSession, resolveRedirectSignIn, signOut } from './firebase-auth.js';
+import {
+  authErrorKey,
+  initializeFirebase,
+  keepAuthSession,
+  resolveRedirectSignIn,
+  sendVerificationLink,
+  signOut
+} from './firebase-auth.js';
 
 const state = {
   user: null,
@@ -24,11 +31,17 @@ const state = {
 
 const fallbackMessages = {
   'auth.firebaseError': 'تعذر إكمال تسجيل الدخول عبر Firebase. حاول مرة أخرى.',
+  'auth.firebaseMissing': 'تعذر تهيئة خدمات Firebase في الصفحة.',
   'auth.loginToContinue': 'سجّل الدخول أولاً لتتمكن من النشر أو التفاعل أو بدء البث.',
+  'auth.verificationSent': 'تم إرسال رابط التأكيد إلى بريدك الإلكتروني.',
+  'auth.verificationVerified': 'تم تأكيد البريد الإلكتروني. أكمل اسم المستخدم وكلمة المرور.',
+  'auth.setupComplete': 'تم إنشاء حسابك وحفظ بياناتك بنجاح.',
   'errors.recentLogin': 'انتهت جلسة الأمان. سجّل الدخول مرة أخرى ثم أعد المحاولة.',
   'errors.requiredCredentials': 'أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور.',
   'errors.invalidUsername': 'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفاً ومن دون مسافات.',
   'errors.invalidEmail': 'أدخل بريداً إلكترونياً صحيحاً.',
+  'errors.invalidEmailLink': 'رابط التأكيد غير صالح أو انتهت صلاحيته. أرسل رابطاً جديداً.',
+  'errors.emailExists': 'هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول به.',
   'errors.weakPassword': 'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
   'errors.usernameTaken': 'اسم المستخدم مستخدم بالفعل.',
   'errors.wrongCredentials': 'اسم المستخدم أو البريد أو كلمة المرور غير صحيحة.',
@@ -48,14 +61,6 @@ const t = (key, values) => {
 
 const byId = (id) => document.getElementById(id);
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-
-function usernameKey(value) {
-  return String(value || '').trim().toLocaleLowerCase('ar');
-}
-
-function validUsername(value) {
-  return /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u.test(String(value || '').trim());
-}
 
 function showToast(key, values) {
   const toast = byId('toast');
@@ -118,7 +123,7 @@ function stopSubscriptions() {
   state.unsubscribers = [];
 }
 
-function currentAuthor() { return state.profile?.name || state.user?.displayName || t('profile.defaultName'); }
+function currentAuthor() { return state.profile?.name || state.profile?.username || state.user?.displayName || t('profile.defaultName'); }
 function handleFor(name) { return `@${String(name || '').trim().toLowerCase().replace(/\s+/g, '_').slice(0, 24)}`; }
 
 function formatDate(value) {
@@ -320,94 +325,62 @@ async function loadProfile(user) {
       return;
     }
     state.profile = fallback;
-    await reference.set({ ...fallback, email: user.email || '', createdAt: window.firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    await reference.set({
+      ...fallback,
+      email: (user.email || '').toLowerCase(),
+      createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
   } catch (error) {
     console.error('Could not load profile:', error);
-    state.profile = { name: user.displayName || t('profile.defaultName'), bio: '', link: '', avatar: user.photoURL || '', username: '' };
+    state.profile = {
+      name: user.displayName || t('profile.defaultName'),
+      bio: '',
+      link: '',
+      avatar: user.photoURL || '',
+      username: ''
+    };
     showToast('errors.load');
   }
 }
 
-async function registerWithEmail(event) {
+async function requestEmailVerificationLink(event) {
   event.preventDefault();
-  if (!state.auth || !state.db) {
+  if (!state.auth) {
     showAuthMessage(t('auth.firebaseMissing'));
     return;
   }
-  const username = byId('registerUsername')?.value.trim() || '';
-  const email = byId('registerEmail')?.value.trim().toLowerCase() || '';
-  const password = byId('registerPassword')?.value || '';
-  const confirmation = byId('registerPasswordConfirm')?.value || '';
-
-  if (!validUsername(username)) {
-    showAuthMessage(t('errors.invalidUsername'));
-    return;
-  }
+  const email = (byId('registerEmail')?.value || '').trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showAuthMessage(t('errors.invalidEmail'));
     return;
   }
-  if (password.length < 6) {
-    showAuthMessage(t('errors.weakPassword'));
-    return;
-  }
-  if (password !== confirmation) {
-    showAuthMessage(t('account.passwordMismatch'));
-    return;
-  }
 
-  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const button = byId('sendEmailLinkButton');
   if (button) button.disabled = true;
-  state.accountSetupInProgress = true;
   showAuthMessage('');
 
-  const key = usernameKey(username);
-  let createdUser = null;
-
   try {
-    const aliasDoc = await state.db.collection('usernames').doc(key).get();
-    if (aliasDoc.exists) {
-      showAuthMessage(t('errors.usernameTaken'));
-      showToast('errors.usernameTaken');
+    const methods = await state.auth.fetchSignInMethodsForEmail(email).catch(() => []);
+    if (methods.includes('password')) {
+      showAuthMessage(t('errors.emailExists'));
+      showToast('errors.emailExists');
       return;
     }
 
-    const credential = await state.auth.createUserWithEmailAndPassword(email, password);
-    createdUser = credential.user;
-    state.user = createdUser;
-
-    const profileData = {
-      name: username,
-      username,
-      usernameLower: key,
-      email,
-      bio: '',
-      link: '',
-      avatar: '',
-      createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
-    };
-
-    await state.db.collection('users').doc(createdUser.uid).set(profileData, { merge: true });
-    await state.db.collection('usernames').doc(key).set({
-      uid: createdUser.uid,
-      email,
-      username,
-      usernameLower: key
-    });
-
-    state.profile = { ...profileData, createdAt: null };
-    enterApplication();
+    await sendVerificationLink(state, email);
+    const sentBox = byId('emailLinkSentBox');
+    const sentText = byId('emailLinkSentText');
+    if (sentText) {
+      sentText.textContent = `تم إرسال رابط التأكيد إلى (${email}). افتح الرسالة واضغط على الرابط لإكمال إنشاء اسم المستخدم وكلمة المرور.`;
+    }
+    if (sentBox) sentBox.hidden = false;
+    showToast('auth.verificationSent');
   } catch (error) {
-    console.error('Email registration failed:', error);
-    const code = error?.code || '';
-    let messageKey = authErrorKey(error);
-    if (code === 'auth/email-already-in-use') messageKey = 'errors.emailExists';
-    else if (code === 'auth/invalid-email') messageKey = 'errors.invalidEmail';
-    else if (code === 'auth/weak-password') messageKey = 'errors.weakPassword';
-    showAuthMessage(t(messageKey));
-    showToast(messageKey);
+    console.error('Could not send verification link:', error);
+    const key = authErrorKey(error);
+    showAuthMessage(t(key));
+    showToast(key);
   } finally {
-    state.accountSetupInProgress = false;
     if (button) button.disabled = false;
   }
 }
@@ -438,7 +411,14 @@ async function handleAuthState(user) {
   enterApplication();
 }
 
-function enterApplication() { if (!state.user) return; setWorkspaceAccess(true); updateAuthGates(); subscribeToData(); renderProfile(); renderAll(); }
+function enterApplication() {
+  if (!state.user) return;
+  setWorkspaceAccess(true);
+  updateAuthGates();
+  subscribeToData();
+  renderProfile();
+  renderAll();
+}
 
 async function createDocument(kind, data, successKey) {
   if (!requireAuthentication()) return false;
@@ -546,7 +526,7 @@ function renderProfile() {
   if (linkInput) linkInput.value = profile.link || '';
   if (usernameInput) usernameInput.value = profile.username || '';
   const status = byId('emailAuthStatus');
-  if (status && state.user) status.textContent = t('auth.connected', { name: state.user.displayName || state.user.email || '' });
+  if (status && state.user) status.textContent = t('auth.connected', { name: profile.username || state.user.email || '' });
 }
 
 async function submitProfile(event) {
@@ -713,7 +693,8 @@ function bindEvents() {
     showAuthView('login');
   });
   byId('logoutButton')?.addEventListener('click', () => signOut(state, showToast));
-  byId('emailRegisterForm')?.addEventListener('submit', registerWithEmail);
+  byId('emailLinkRequestForm')?.addEventListener('submit', requestEmailVerificationLink);
+  byId('resendEmailLinkButton')?.addEventListener('click', requestEmailVerificationLink);
   byId('postForm')?.addEventListener('submit', submitPost);
   byId('articleForm')?.addEventListener('submit', submitArticle);
   byId('videoForm')?.addEventListener('submit', submitVideo);
@@ -732,8 +713,12 @@ async function boot() {
   try {
     initializeFirebase(state);
     await keepAuthSession(state);
+    const verifiedFromLink = await resolveRedirectSignIn(state, t, showAuthMessage, showToast);
+    if (verifiedFromLink && state.user) {
+      showToast('auth.verificationVerified');
+      await handleAuthState(state.user);
+    }
     state.auth.onAuthStateChanged((user) => { void handleAuthState(user); });
-    await resolveRedirectSignIn(state, t, showAuthMessage, showToast);
   } catch (error) {
     console.error('Firebase initialization failed:', error);
     showAuthMessage(t('auth.firebaseMissing'));
