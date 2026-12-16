@@ -17,47 +17,31 @@
     <div class="auth-card">
       <div class="auth-brand" aria-hidden="true">أ</div>
 
-      <!-- إنشاء حساب جديد بالبريد الإلكتروني -->
+      <!-- 1. تسجيل / بدء الحساب بالبريد الإلكتروني وإرسال رابط التأكيد -->
       <div class="auth-view" id="authWelcomeView">
         <p class="eyebrow">مساحتك العربية تبدأ هنا</p>
         <h1 id="authTitle">إنشاء حساب في أثير</h1>
-        <p class="auth-lead">سجّل حسابك بالبريد الإلكتروني واختر اسم مستخدم وكلمة مرور.</p>
+        <p class="auth-lead">أدخل بريدك الإلكتروني وسنرسل لك رابط تأكيد لإكمال إنشاء حسابك.</p>
 
-        <form class="credentials-form setup-form" id="emailRegisterForm">
-          <label for="registerUsername">اسم المستخدم</label>
-          <input id="registerUsername" maxlength="32" autocomplete="username" required placeholder="مثال: atheer_user">
-
+        <form class="credentials-form setup-form" id="emailLinkRequestForm">
           <label for="registerEmail">البريد الإلكتروني</label>
           <input id="registerEmail" type="email" autocomplete="email" required placeholder="name@example.com">
 
-          <label for="registerPassword">كلمة المرور</label>
-          <div class="password-field">
-            <input id="registerPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="6 أحرف على الأقل">
-            <button class="password-toggle" type="button" data-password-toggle data-target="registerPassword" aria-label="إظهار كلمة المرور">
-              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
-            </button>
-          </div>
-
-          <label for="registerPasswordConfirm">إعادة كلمة المرور</label>
-          <div class="password-field">
-            <input id="registerPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور">
-            <button class="password-toggle" type="button" data-password-toggle data-target="registerPasswordConfirm" aria-label="إظهار كلمة المرور">
-              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
-            </button>
-          </div>
-
-          <button class="primary-button full-button" type="submit">إنشاء حساب</button>
+          <button class="primary-button full-button" id="sendEmailLinkButton" type="submit">إرسال رابط التأكيد</button>
         </form>
 
+        <div class="auth-status" id="emailLinkSentBox" hidden>
+          <p id="emailLinkSentText">تم إرسال رابط التأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على الرابط لإكمال إنشاء اسم المستخدم وكلمة المرور.</p>
+          <button class="text-button" id="resendEmailLinkButton" type="button">إعادة إرسال الرابط</button>
+        </div>
+
         <div class="auth-divider"><span>أو</span></div>
-        <button class="auth-secondary-button" id="openLoginButton" type="button">لدي حساب بالفعل — تسجيل الدخول</button>
+        <button class="auth-secondary-button" id="openLoginButton" type="button">لديك حساب فعلاً؟ تسجيل الدخول</button>
       </div>
 
-      <!-- تسجيل الدخول لحساب موجود + نسيت كلمة المرور -->
+      <!-- 2. تسجيل الدخول لحساب موجود (بالبريد الإلكتروني أو اسم المستخدم + كلمة المرور) -->
       <div class="auth-view" id="authLoginView" hidden>
-        <button class="auth-back-button" id="backToWelcomeButton" type="button">العودة لإنشاء حساب</button>
+        <button class="auth-back-button" id="backToWelcomeButton" type="button">إنشاء حساب جديد</button>
         <p class="eyebrow">مرحباً بعودتك</p>
         <h1>تسجيل الدخول</h1>
         <p class="auth-lead">أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور للمتابعة.</p>
@@ -79,11 +63,11 @@
         </form>
       </div>
 
-      <!-- استكمال بيانات الحساب عند الحاجة -->
+      <!-- 3. بعد تأكيد البريد الإلكتروني: إنشاء اسم المستخدم وكلمة المرور وإعادة كلمة المرور -->
       <div class="auth-view" id="authSetupView" hidden>
-        <p class="eyebrow">خطوة أخيرة</p>
-        <h1>أنشئ بيانات دخولك</h1>
-        <p class="auth-lead">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
+        <p class="eyebrow">تم تأكيد البريد الإلكتروني</p>
+        <h1>أنشئ اسم المستخدم وكلمة المرور</h1>
+        <p class="auth-lead">أكمل بيانات حسابك للدخول مستقبلاً بالبريد أو اسم المستخدم وكلمة المرور.</p>
         <form class="credentials-form setup-form" id="accountSetupAuthForm">
           <label for="authAccountUsername">اسم المستخدم</label>
           <input id="authAccountUsername" maxlength="32" autocomplete="username" required placeholder="مثال: atheer_user">
@@ -106,9 +90,9 @@
             </button>
           </div>
 
-          <button class="primary-button full-button" type="submit">المتابعة إلى أثير</button>
+          <button class="primary-button full-button" type="submit">حفظ وإنشاء الحساب</button>
         </form>
-        <button class="text-button auth-signout-button" id="authSetupSignOutButton" type="button">تسجيل الخروج</button>
+        <button class="text-button auth-signout-button" id="authSetupSignOutButton" type="button">استخدام بريد إلكتروني آخر</button>
       </div>
 
       <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
@@ -140,7 +124,7 @@
     <aside class="auth-guard" id="authGuard" hidden role="status">
       <div>
         <strong>أنت تتصفح كزائر</strong>
-        <p>سجّل الدخول بالبريد الإلكتروني لتتمكن من النشر والتعليق والبث المباشر.</p>
+        <p>سجّل الدخول بالبريد الإلكتروني أو اسم المستخدم لتتمكن من النشر والتعليق والبث المباشر.</p>
       </div>
       <button class="guard-button" id="authGuardButton" type="button">تسجيل الدخول</button>
     </aside>
