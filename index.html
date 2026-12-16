@@ -19,11 +19,11 @@
 
       <div class="auth-view" id="authSignupView">
         <h1 id="authTitle">إنشاء حساب في أثير</h1>
-        <p class="auth-lead">أدخل بريدك الإلكتروني وسنرسل لك رابط تحقق.</p>
+        <p class="auth-lead">أدخل بريدك الإلكتروني وسنرسل لك رابط توثيق.</p>
         <form class="credentials-form" id="signupForm">
           <label for="signupEmail">البريد الإلكتروني</label>
           <input id="signupEmail" type="email" autocomplete="email" dir="ltr" required>
-          <button class="primary-button full-button" type="submit">إرسال رابط التحقق</button>
+          <button class="primary-button full-button" type="submit">إرسال رابط التوثيق</button>
         </form>
         <button class="auth-secondary-button" type="button" data-view="authLoginView">لدي حساب مسبقاً</button>
       </div>
@@ -54,15 +54,14 @@
         <button class="text-button" type="button" data-view="authLoginView">العودة لتسجيل الدخول</button>
       </div>
 
-      <div class="auth-view" id="authConfirmView" hidden>
-        <h1>تأكيد البريد</h1>
-        <p class="auth-lead">أعد إدخال البريد الذي استقبل الرابط.</p>
-        <form class="credentials-form" id="confirmEmailForm">
-          <label for="confirmEmail">البريد الإلكتروني</label>
-          <input id="confirmEmail" type="email" autocomplete="email" dir="ltr" required>
-          <button class="primary-button full-button" type="submit">تأكيد</button>
+      <div class="auth-view" id="authVerifyView" hidden>
+        <h1>وثّق بريدك</h1>
+        <p class="auth-lead">افتح الرابط الذي وصلك، ثم عد إلى هنا واضغط متابعة.</p>
+        <form class="credentials-form" id="verifyForm">
+          <button class="primary-button full-button" type="submit">وثّقت بريدي، متابعة</button>
         </form>
-        <button class="text-button" id="cancelLinkButton" type="button">طلب رابط جديد</button>
+        <button class="auth-secondary-button" id="resendButton" type="button">إعادة إرسال الرسالة</button>
+        <button class="text-button" id="cancelVerifyButton" type="button">استخدام بريد آخر</button>
       </div>
 
       <div class="auth-view" id="authCompleteView" hidden>
