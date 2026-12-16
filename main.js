@@ -1,6 +1,6 @@
 import { bindAccountAuth } from './account-auth.js';
 import { authErrorKey, initializeFirebase, keepAuthSession, signOut } from './firebase-auth.js';
-import { bindEmailAuth, isLinkPending, showView } from './auth.js';
+import { bindEmailAuth, showView } from './auth.js';
 
 const state = {
   user: null,
@@ -357,14 +357,19 @@ function closeWorkspace(view) {
 
 async function handleAuthState(user) {
   if (!user) {
-    closeWorkspace(isLinkPending() ? null : 'authSignupView');
+    closeWorkspace('authSignupView');
     return;
   }
   if (!user.emailVerified) {
-    closeWorkspace('authSignupView');
-    showAuthMessage('بريدك غير موثق. أرسل رابط التحقق إلى البريد نفسه.');
+    try { await user.reload(); } catch (error) { console.warn('Could not refresh user:', error); }
+  }
+  if (!user.emailVerified) {
+    closeWorkspace('authVerifyView');
+    showAuthMessage(`أرسلنا رابط التوثيق إلى ${user.email}. تفقد الرسائل غير المرغوبة.`);
     return;
   }
+  // تحديث الرمز حتى ترى قواعد Firestore أن البريد موثق
+  try { await user.getIdToken(true); } catch (error) { console.warn('Could not refresh token:', error); }
   state.user = user;
   await loadProfile(user);
   if (state.user?.uid !== user.uid) return;
