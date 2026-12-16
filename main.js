@@ -345,6 +345,7 @@ function hasCompletedAccount(user) {
 }
 
 function closeWorkspace(view) {
+  switchTab('posts'); // ليبدأ الدخول التالي من الصفحة الرئيسية
   stopSubscriptions();
   stopCamera();
   state.user = null;
