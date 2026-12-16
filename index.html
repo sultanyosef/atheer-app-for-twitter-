@@ -9,8 +9,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .site-links{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 16px;position:relative;z-index:10;font-size:14px}
+    .site-links a,.site-links button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline}
+  </style>
 </head>
 <body>
+  <nav class="site-links" aria-label="روابط">
+    <button type="button" data-lang-toggle>English</button>
+    <a href="privacy.html">سياسة الخصوصية</a>
+    <a href="contact.html">اتصل بنا</a>
+  </nav>
   <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
     <div class="auth-orbit auth-orbit-one" aria-hidden="true"></div>
     <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
@@ -218,6 +227,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+  <script src="i18n.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
