@@ -343,14 +343,19 @@
         "auth/user-not-found": "لا يوجد حساب بهذا البريد.",
         "auth/wrong-password": "البريد أو كلمة المرور غير صحيحة.",
         "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
+        "auth/invalid-verification-code": "رمز التحقق غير صالح أو انتهت صلاحيته.",
+        "auth/requires-recent-login": "يرجى تسجيل الخروج والدخول مرة أخرى قبل إكمال هذه العملية.",
         "auth/too-many-requests": "محاولات كثيرة؛ حاول مرة أخرى لاحقًا.",
         "auth/network-request-failed": "تعذر الاتصال؛ تحقق من الإنترنت.",
         "auth/invalid-api-key": "إعدادات Firebase غير صالحة.",
         "auth/operation-not-allowed": "تسجيل الدخول بالبريد غير مفعّل في Firebase.",
         "auth/unauthorized-domain": "النطاق غير مصرح به في إعدادات Firebase.",
+        "auth/configuration-not-found": "إعدادات Firebase غير مكتملة. فعّل مزود البريد الإلكتروني في Authentication.",
         "auth/missing-email": "يرجى إدخال البريد الإلكتروني."
       };
-      return messages[error?.code] || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      if (error?.code && messages[error.code]) return messages[error.code];
+      if (error?.message) console.error("Firebase auth error:", error);
+      return "تعذر إكمال العملية. تحقق من تفعيل مزود البريد وكلمة المرور وإضافة النطاق الحالي إلى النطاقات المصرح بها.";
     }
 
     document.querySelectorAll(".tab").forEach((tab) => {
@@ -380,11 +385,6 @@
       button.disabled = true;
       showMessage("");
       try {
-        const methods = await auth.fetchSignInMethodsForEmail(email);
-        if (methods.length) {
-          showMessage("يوجد حساب بهذا البريد بالفعل. استخدم تسجيل الدخول.", "error");
-          return;
-        }
         const temporaryPassword = Array.from(window.crypto.getRandomValues(new Uint32Array(8)))
           .map((value) => value.toString(36))
           .join("") + "Aa1!";
@@ -418,6 +418,7 @@
       button.disabled = true;
       showMessage("");
       try {
+        await auth.currentUser.updatePassword(password);
         const usernameRef = db.collection("usernames").doc(usernameKey);
         await db.runTransaction(async (transaction) => {
           const snapshot = await transaction.get(usernameRef);
@@ -428,7 +429,6 @@
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         });
-        await auth.currentUser.updatePassword(password);
         await auth.currentUser.updateProfile({ displayName: name });
         window.localStorage.removeItem("pendingVerificationEmail");
         completingEmailSignUp = false;
