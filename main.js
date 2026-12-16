@@ -136,7 +136,7 @@ function formatDate(value) {
   try {
     const date = value?.toDate ? value.toDate() : new Date(value?.seconds ? value.seconds * 1000 : value);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+    return new Intl.DateTimeFormat(window.miniappI18n?.lang || 'ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
   } catch {
     return '';
   }
@@ -366,7 +366,9 @@ async function handleAuthState(user) {
   }
   if (!user.emailVerified) {
     closeWorkspace('authVerifyView');
-    showAuthMessage(`أرسلنا رابط التوثيق إلى ${user.email}. تفقد الرسائل غير المرغوبة.`);
+    showAuthMessage(window.miniappI18n?.lang === 'en'
+      ? `We sent a verification link to ${user.email}. Check your spam folder.`
+      : `أرسلنا رابط التوثيق إلى ${user.email}. تفقد الرسائل غير المرغوبة.`);
     return;
   }
   // تحديث الرمز حتى ترى قواعد Firestore أن البريد موثق
@@ -656,7 +658,18 @@ function switchTab(tab) {
   if (tab === 'profile') renderProfile();
 }
 
+// إعادة رسم النصوص عند تغيير اللغة
+function refreshLanguage() {
+  const toggle = byId('liveToggle');
+  const status = byId('liveStatus');
+  const recording = state.recorder?.state === 'recording';
+  if (toggle) toggle.textContent = t(recording ? 'live.finish' : 'live.start');
+  if (status) status.textContent = t(recording ? 'live.recording' : 'live.ready');
+  if (state.user) { renderProfile(); renderAll(); }
+}
+
 function bindEvents() {
+  window.addEventListener('langchange', refreshLanguage);
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
   byId('authGuardButton')?.addEventListener('click', () => { setWorkspaceAccess(false); showView('authSignupView'); });
