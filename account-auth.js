@@ -204,15 +204,30 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   }
 
   async function deleteAccount() {
-    if (!state.user || !window.confirm(t('account.deleteConfirm'))) return;
-    const uidToDelete = state.user.uid;
-    const oldUsername = usernameKey(state.profile?.username);
+    const user = state.auth?.currentUser || state.user;
+    if (!user || !window.confirm(t('account.deleteConfirm'))) return;
     try {
-      await state.user.delete();
-      if (oldUsername) {
-        await state.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+      // Firebase يشترط دخولاً حديثاً للحذف، فنتحقق قبل حذف أي بيانات
+      const lastSignIn = Date.parse(user.metadata?.lastSignInTime) || 0;
+      if (Date.now() - lastSignIn > 4 * 60 * 1000) {
+        showToast('errors.recentLogin');
+        return;
       }
-      await state.db.collection('users').doc(uidToDelete).delete().catch(() => {});
+
+      // نحذف البيانات والمستخدم ما زال مسجلاً حتى تسمح القواعد بذلك
+      const userReference = state.db.collection('users').doc(user.uid);
+      const profile = await userReference.get();
+      const key = usernameKey(profile.data()?.username || state.profile?.username);
+      const batch = state.db.batch();
+      if (key) {
+        const aliasReference = state.db.collection('usernames').doc(key);
+        const alias = await aliasReference.get();
+        if (alias.exists && alias.data()?.uid === user.uid) batch.delete(aliasReference);
+      }
+      batch.delete(userReference);
+      await batch.commit();
+
+      await user.delete();
       showToast('account.deleted');
     } catch (error) {
       console.error('Could not delete account:', error);
