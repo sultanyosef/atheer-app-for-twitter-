@@ -49,6 +49,14 @@ const t = (key, values) => {
 const byId = (id) => document.getElementById(id);
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+function usernameKey(value) {
+  return String(value || '').trim().toLocaleLowerCase('ar');
+}
+
+function validUsername(value) {
+  return /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u.test(String(value || '').trim());
+}
+
 function showToast(key, values) {
   const toast = byId('toast');
   if (!toast) return;
@@ -320,6 +328,90 @@ async function loadProfile(user) {
   }
 }
 
+async function registerWithEmail(event) {
+  event.preventDefault();
+  if (!state.auth || !state.db) {
+    showAuthMessage(t('auth.firebaseMissing'));
+    return;
+  }
+  const username = byId('registerUsername')?.value.trim() || '';
+  const email = byId('registerEmail')?.value.trim().toLowerCase() || '';
+  const password = byId('registerPassword')?.value || '';
+  const confirmation = byId('registerPasswordConfirm')?.value || '';
+
+  if (!validUsername(username)) {
+    showAuthMessage(t('errors.invalidUsername'));
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAuthMessage(t('errors.invalidEmail'));
+    return;
+  }
+  if (password.length < 6) {
+    showAuthMessage(t('errors.weakPassword'));
+    return;
+  }
+  if (password !== confirmation) {
+    showAuthMessage(t('account.passwordMismatch'));
+    return;
+  }
+
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+  state.accountSetupInProgress = true;
+  showAuthMessage('');
+
+  const key = usernameKey(username);
+  let createdUser = null;
+
+  try {
+    const aliasDoc = await state.db.collection('usernames').doc(key).get();
+    if (aliasDoc.exists) {
+      showAuthMessage(t('errors.usernameTaken'));
+      showToast('errors.usernameTaken');
+      return;
+    }
+
+    const credential = await state.auth.createUserWithEmailAndPassword(email, password);
+    createdUser = credential.user;
+    state.user = createdUser;
+
+    const profileData = {
+      name: username,
+      username,
+      usernameLower: key,
+      email,
+      bio: '',
+      link: '',
+      avatar: '',
+      createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await state.db.collection('users').doc(createdUser.uid).set(profileData, { merge: true });
+    await state.db.collection('usernames').doc(key).set({
+      uid: createdUser.uid,
+      email,
+      username,
+      usernameLower: key
+    });
+
+    state.profile = { ...profileData, createdAt: null };
+    enterApplication();
+  } catch (error) {
+    console.error('Email registration failed:', error);
+    const code = error?.code || '';
+    let messageKey = authErrorKey(error);
+    if (code === 'auth/email-already-in-use') messageKey = 'errors.emailExists';
+    else if (code === 'auth/invalid-email') messageKey = 'errors.invalidEmail';
+    else if (code === 'auth/weak-password') messageKey = 'errors.weakPassword';
+    showAuthMessage(t(messageKey));
+    showToast(messageKey);
+  } finally {
+    state.accountSetupInProgress = false;
+    if (button) button.disabled = false;
+  }
+}
+
 async function handleAuthState(user) {
   if (!user) {
     if (state.accountSetupInProgress) return;
@@ -424,13 +516,13 @@ async function handleFeedAction(event) {
 
 function renderProfile() {
   const profile = state.profile || {};
-  const name = profile.name || t('profile.defaultName');
+  const name = profile.name || profile.username || t('profile.defaultName');
   const profileName = byId('profileName');
   const profileHandle = byId('profileHandle');
   const profileBio = byId('profileBio');
   const link = byId('profileLink');
   if (profileName) profileName.textContent = name;
-  if (profileHandle) profileHandle.textContent = handleFor(name);
+  if (profileHandle) profileHandle.textContent = handleFor(profile.username || name);
   if (profileBio) profileBio.textContent = profile.bio || t('profile.emptyBio');
   const validLink = typeof profile.link === 'string' && /^https?:\/\//i.test(profile.link);
   if (link) {
@@ -453,7 +545,7 @@ function renderProfile() {
   if (bioInput) bioInput.value = profile.bio || '';
   if (linkInput) linkInput.value = profile.link || '';
   if (usernameInput) usernameInput.value = profile.username || '';
-  const status = byId('emailAuthStatus') || byId('googleAuthStatus');
+  const status = byId('emailAuthStatus');
   if (status && state.user) status.textContent = t('auth.connected', { name: state.user.displayName || state.user.email || '' });
 }
 
@@ -621,6 +713,7 @@ function bindEvents() {
     showAuthView('login');
   });
   byId('logoutButton')?.addEventListener('click', () => signOut(state, showToast));
+  byId('emailRegisterForm')?.addEventListener('submit', registerWithEmail);
   byId('postForm')?.addEventListener('submit', submitPost);
   byId('articleForm')?.addEventListener('submit', submitArticle);
   byId('videoForm')?.addEventListener('submit', submitVideo);
