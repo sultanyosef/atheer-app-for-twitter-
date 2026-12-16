@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اتصل بنا — أثير</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07131b;color:#e8f1f5;font-family:Tajawal,sans-serif;line-height:1.8}
+main{max-width:680px;margin:auto;padding:24px 16px}a{color:#5eead4}h1{line-height:1.4}
+header{display:flex;justify-content:space-between;align-items:center}
+button,input,textarea{font:inherit;border-radius:10px;border:1px solid #29414f;padding:10px 14px;background:#0f2430;color:inherit}
+button{cursor:pointer}button.send{background:#5eead4;color:#07131b;border:0;font-weight:700}
+form{display:grid;gap:10px}input,textarea{width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html"><span data-only="ar">→ أثير</span><span data-only="en" hidden>← Atheer</span></a><button type="button" data-lang-toggle>English</button></header>
+<h1><span data-only="ar">اتصل بنا</span><span data-only="en" hidden>Contact us</span></h1>
+<form id="contactForm">
+<label for="name"><span data-only="ar">الاسم</span><span data-only="en" hidden>Name</span></label><input id="name" name="name" required maxlength="60">
+<label for="email"><span data-only="ar">بريدك الإلكتروني</span><span data-only="en" hidden>Your email</span></label><input id="email" name="email" type="email" required dir="ltr">
+<label for="msg"><span data-only="ar">رسالتك</span><span data-only="en" hidden>Message</span></label><textarea id="msg" name="message" rows="6" required maxlength="2000"></textarea>
+<input name="_honey" tabindex="-1" autocomplete="off" hidden>
+<button class="send" type="submit"><span data-only="ar">إرسال</span><span data-only="en" hidden>Send</span></button>
+</form>
+<p id="result" role="status"></p>
+<script>
+document.getElementById('contactForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const button = form.querySelector('.send');
+  const result = document.getElementById('result');
+  const say = (ar, en) => { result.textContent = window.miniappI18n.lang === 'en' ? en : ar; };
+  button.disabled = true;
+  say('جارٍ الإرسال...', 'Sending...');
+  try {
+    const data = Object.fromEntries(new FormData(form));
+    data._subject = 'رسالة من أثير';
+    const response = await fetch('https://formsubmit.co/ajax/sula50111@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const body = await response.json();
+    if (!response.ok || String(body.success) !== 'true') throw new Error(body.message);
+    form.reset();
+    say('وصلت رسالتك، شكراً لك.', 'Your message was sent. Thank you.');
+  } catch (error) {
+    console.error(error);
+    say('تعذر الإرسال. حاول لاحقاً.', 'Could not send. Try again later.');
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</main>
+<script src="i18n.js"></script>
+</body>
+</html>
