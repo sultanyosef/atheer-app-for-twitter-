@@ -1,14 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تسجيل الدخول وإنشاء حساب</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07131b">
+  <title>أثير — منصتك الاجتماعية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- ستايل مستقل خاص بصفحة التسجيل فقط -->
   <style>
-    :root {
+    .signup-gate {
       --primary: #7c4dff;
       --primary-dark: #6540d9;
       --ink: #18151f;
@@ -18,11 +22,8 @@
       --soft: #f7f5fb;
       --danger: #b42318;
       --success: #16845b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
       min-height: 100vh;
+      width: 100%;
       font-family: "Tajawal", Arial, sans-serif;
       color: var(--ink);
       background:
@@ -33,7 +34,12 @@
       place-items: center;
       padding: 24px;
     }
-    .shell {
+    .signup-gate *,
+    .signup-gate *::before,
+    .signup-gate *::after {
+      box-sizing: border-box;
+    }
+    .signup-gate .shell {
       width: min(920px, 100%);
       min-height: 620px;
       display: grid;
@@ -44,7 +50,7 @@
       box-shadow: 0 24px 70px rgba(38, 28, 65, .14);
       border: 1px solid rgba(124,77,255,.08);
     }
-    .brand-panel {
+    .signup-gate .brand-panel {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -53,15 +59,16 @@
       color: #fff;
       background: linear-gradient(145deg, #8b65ff 0%, #6f45db 58%, #5531bd 100%);
     }
-    .brand-panel::before, .brand-panel::after {
+    .signup-gate .brand-panel::before,
+    .signup-gate .brand-panel::after {
       content: "";
       position: absolute;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,.16);
     }
-    .brand-panel::before { width: 280px; height: 280px; left: -150px; bottom: -110px; }
-    .brand-panel::after { width: 180px; height: 180px; right: -80px; top: 70px; }
-    .logo {
+    .signup-gate .brand-panel::before { width: 280px; height: 280px; left: -150px; bottom: -110px; }
+    .signup-gate .brand-panel::after { width: 180px; height: 180px; right: -80px; top: 70px; }
+    .signup-gate .logo {
       position: relative;
       z-index: 1;
       display: flex;
@@ -70,7 +77,7 @@
       font-size: 22px;
       font-weight: 800;
     }
-    .logo-mark {
+    .signup-gate .logo-mark {
       width: 44px;
       height: 44px;
       display: grid;
@@ -79,16 +86,16 @@
       background: rgba(255,255,255,.18);
       backdrop-filter: blur(8px);
     }
-    .brand-copy { position: relative; z-index: 1; }
-    .brand-copy h1 { margin: 0 0 16px; font-size: clamp(34px, 5vw, 48px); line-height: 1.12; }
-    .brand-copy p { margin: 0; max-width: 390px; font-size: 18px; line-height: 1.8; color: rgba(255,255,255,.82); }
-    .auth-panel {
+    .signup-gate .brand-copy { position: relative; z-index: 1; }
+    .signup-gate .brand-copy h1 { margin: 0 0 16px; font-size: clamp(34px, 5vw, 48px); line-height: 1.12; }
+    .signup-gate .brand-copy p { margin: 0; max-width: 390px; font-size: 18px; line-height: 1.8; color: rgba(255,255,255,.82); }
+    .signup-gate .auth-panel {
       display: flex;
       flex-direction: column;
       justify-content: center;
       padding: 48px 52px;
     }
-    .tabs {
+    .signup-gate .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -97,7 +104,7 @@
       border-radius: 14px;
       background: var(--soft);
     }
-    .tab {
+    .signup-gate .tab {
       height: 42px;
       border: 0;
       border-radius: 10px;
@@ -106,15 +113,15 @@
       font: 700 15px "Tajawal", sans-serif;
       cursor: pointer;
     }
-    .tab.active { color: var(--primary-dark); background: #fff; box-shadow: 0 4px 14px rgba(52,39,78,.08); }
-    .view { display: none; }
-    .view.active { display: block; }
-    h2 { margin: 0 0 8px; font-size: 28px; }
-    .subtitle { margin: 0 0 24px; color: var(--muted); line-height: 1.6; }
-    .field { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
-    .input-wrap { position: relative; }
-    input {
+    .signup-gate .tab.active { color: var(--primary-dark); background: #fff; box-shadow: 0 4px 14px rgba(52,39,78,.08); }
+    .signup-gate .view { display: none; }
+    .signup-gate .view.active { display: block; }
+    .signup-gate h2 { margin: 0 0 8px; font-size: 28px; }
+    .signup-gate .subtitle { margin: 0 0 24px; color: var(--muted); line-height: 1.6; }
+    .signup-gate .field { margin-bottom: 16px; }
+    .signup-gate label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+    .signup-gate .input-wrap { position: relative; }
+    .signup-gate input {
       width: 100%;
       height: 50px;
       border: 1px solid var(--line);
@@ -126,10 +133,10 @@
       outline: none;
       transition: .2s;
     }
-    input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(124,77,255,.10); }
-    input[dir="ltr"] { direction: ltr; text-align: left; }
-    .password-input { padding-left: 48px; }
-    .eye {
+    .signup-gate input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(124,77,255,.10); }
+    .signup-gate input[dir="ltr"] { direction: ltr; text-align: left; }
+    .signup-gate .password-input { padding-left: 48px; }
+    .signup-gate .eye {
       position: absolute;
       left: 10px;
       top: 50%;
@@ -141,8 +148,8 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 18px; }
-    .link-button {
+    .signup-gate .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 18px; }
+    .signup-gate .link-button {
       border: 0;
       background: none;
       color: var(--primary-dark);
@@ -150,7 +157,7 @@
       font: 700 14px "Tajawal", sans-serif;
       cursor: pointer;
     }
-    .primary {
+    .signup-gate .primary {
       width: 100%;
       height: 52px;
       border: 0;
@@ -162,137 +169,362 @@
       cursor: pointer;
       transition: .2s;
     }
-    .primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
-    .primary:disabled { opacity: .65; cursor: wait; transform: none; }
-    .message {
+    .signup-gate .primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .signup-gate .primary:disabled { opacity: .65; cursor: wait; transform: none; }
+    .signup-gate .message {
       min-height: 22px;
       margin: 12px 0 4px;
       border-radius: 8px;
       font-size: 14px;
       line-height: 1.6;
     }
-    .message.error { color: var(--danger); }
-    .message.success { color: var(--success); }
-    .verification-card {
+    .signup-gate .message.error { color: var(--danger); }
+    .signup-gate .message.success { color: var(--success); }
+    .signup-gate .verification-card {
       text-align: center;
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 24px;
       background: var(--soft);
     }
-    .verification-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: #ede7ff; color: var(--primary); font-size: 28px; }
-    .verification-card h3 { margin: 0 0 8px; }
-    .verification-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
-    .secondary { width: 100%; height: 46px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 700 14px "Tajawal", sans-serif; cursor: pointer; }
-    .dashboard { text-align: center; }
-    .avatar { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 50%; background: #ede7ff; color: var(--primary); font-size: 28px; font-weight: 800; }
+    .signup-gate .verification-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: #ede7ff; color: var(--primary); font-size: 28px; }
+    .signup-gate .verification-card h3 { margin: 0 0 8px; }
+    .signup-gate .verification-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
+    .signup-gate .secondary { width: 100%; height: 46px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 700 14px "Tajawal", sans-serif; cursor: pointer; }
+    .signup-gate .dashboard { text-align: center; }
+    .signup-gate .avatar { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 50%; background: #ede7ff; color: var(--primary); font-size: 28px; font-weight: 800; }
     @media (max-width: 760px) {
-      body { padding: 0; background: #fff; }
-      .shell { min-height: 100vh; grid-template-columns: 1fr; border: 0; border-radius: 0; box-shadow: none; }
-      .brand-panel { min-height: 210px; padding: 28px 24px; }
-      .brand-copy h1 { margin-top: 24px; font-size: 34px; }
-      .brand-copy p { font-size: 15px; }
-      .auth-panel { padding: 32px 24px; }
+      .signup-gate { padding: 0; background: #fff; }
+      .signup-gate .shell { min-height: 100vh; grid-template-columns: 1fr; border: 0; border-radius: 0; box-shadow: none; }
+      .signup-gate .brand-panel { min-height: 210px; padding: 28px 24px; }
+      .signup-gate .brand-copy h1 { margin-top: 24px; font-size: 34px; }
+      .signup-gate .brand-copy p { font-size: 15px; }
+      .signup-gate .auth-panel { padding: 32px 24px; }
     }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="brand-panel" aria-label="تعريف التطبيق">
-      <div class="logo"><span class="logo-mark">✦</span><span>مساحتي</span></div>
-      <div class="brand-copy">
-        <h1>مرحبًا بك<br>في حسابك</h1>
-        <p>أنشئ حسابًا آمنًا وتحقق من بريدك الإلكتروني للبدء.</p>
-      </div>
-    </section>
+  <!-- واجهة التسجيل والدخول قبل فتح التطبيق -->
+  <section class="signup-gate" id="signupGate" aria-label="تسجيل الدخول وإنشاء حساب">
+    <main class="shell">
+      <section class="brand-panel" aria-label="تعريف التطبيق">
+        <div class="logo"><span class="logo-mark">✦</span><span>مساحتي</span></div>
+        <div class="brand-copy">
+          <h1>مرحبًا بك<br>في حسابك</h1>
+          <p>أنشئ حسابًا آمنًا وتحقق من بريدك الإلكتروني للبدء.</p>
+        </div>
+      </section>
 
-    <section class="auth-panel">
-      <div id="authArea">
-        <div class="tabs" role="tablist">
-          <button class="tab active" type="button" data-tab="signup">حساب جديد</button>
-          <button class="tab" type="button" data-tab="login">تسجيل الدخول</button>
+      <section class="auth-panel">
+        <div id="authArea">
+          <div class="tabs" role="tablist">
+            <button class="tab active" type="button" data-tab="signup">حساب جديد</button>
+            <button class="tab" type="button" data-tab="login">تسجيل الدخول</button>
+          </div>
+
+          <div class="view active" id="signupView">
+            <h2>إنشاء حساب</h2>
+            <p class="subtitle">أدخل بياناتك لإنشاء الحساب، ثم أكّد بريدك الإلكتروني.</p>
+            <form id="signupForm">
+              <div class="field">
+                <label for="signupName">اسم المستخدم</label>
+                <input id="signupName" name="name" type="text" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-\u0600-\u06FF]+" placeholder="مثال: ahmed_123" required>
+              </div>
+              <div class="field">
+                <label for="signupEmail">البريد الإلكتروني</label>
+                <input id="signupEmail" name="email" type="email" dir="ltr" placeholder="name@example.com" required>
+              </div>
+              <div class="field">
+                <label for="signupPassword">كلمة المرور</label>
+                <div class="input-wrap">
+                  <input id="signupPassword" class="password-input" name="password" type="password" dir="ltr" minlength="6" placeholder="6 أحرف أو أكثر" required>
+                  <button class="eye" type="button" data-toggle="signupPassword" aria-label="إظهار كلمة المرور">◉</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="signupPasswordConfirm">إعادة كلمة المرور</label>
+                <div class="input-wrap">
+                  <input id="signupPasswordConfirm" class="password-input" name="passwordConfirm" type="password" dir="ltr" minlength="6" placeholder="أعد كتابة كلمة المرور" required>
+                  <button class="eye" type="button" data-toggle="signupPasswordConfirm" aria-label="إظهار كلمة المرور">◉</button>
+                </div>
+              </div>
+              <button class="primary" type="submit">إنشاء الحساب وإرسال رابط التحقق</button>
+            </form>
+          </div>
+
+          <div class="view" id="loginView">
+            <h2>تسجيل الدخول</h2>
+            <p class="subtitle">أهلًا بعودتك، أدخل بيانات حسابك.</p>
+            <form id="loginForm">
+              <div class="field">
+                <label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label>
+                <input id="loginEmail" name="email" type="text" dir="ltr" placeholder="name@example.com أو اسم المستخدم" required>
+              </div>
+              <div class="field">
+                <label for="loginPassword">كلمة المرور</label>
+                <div class="input-wrap">
+                  <input id="loginPassword" class="password-input" name="password" type="password" dir="ltr" placeholder="كلمة المرور" required>
+                  <button class="eye" type="button" data-toggle="loginPassword" aria-label="إظهار كلمة المرور">◉</button>
+                </div>
+              </div>
+              <div class="row">
+                <span></span>
+                <button id="resetPassword" class="link-button" type="button">نسيت كلمة المرور؟</button>
+              </div>
+              <button class="primary" type="submit">تسجيل الدخول</button>
+            </form>
+          </div>
+
+          <div id="message" class="message" role="status" aria-live="polite"></div>
         </div>
 
-        <div class="view active" id="signupView">
-          <h2>إنشاء حساب</h2>
-          <p class="subtitle">أدخل بياناتك لإنشاء الحساب، ثم أكّد بريدك الإلكتروني.</p>
-          <form id="signupForm">
-            <div class="field">
-              <label for="signupName">اسم المستخدم</label>
-              <input id="signupName" name="name" type="text" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-\u0600-\u06FF]+" placeholder="مثال: ahmed_123" required>
+        <div id="verificationView" class="view">
+          <div class="verification-card">
+            <div class="verification-icon">✉</div>
+            <h3>تحقق من بريدك الإلكتروني</h3>
+            <p id="verificationText">أرسلنا رابط التحقق إلى بريدك. افتح البريد واضغط على رابط التحقق ثم عد هنا.</p>
+            <button id="checkVerification" class="primary" type="button">تحقق الآن</button>
+            <button id="resendVerification" class="secondary" type="button">إعادة إرسال الرابط</button>
+          </div>
+        </div>
+
+        <div id="dashboardView" class="view">
+          <div class="dashboard">
+            <div id="avatar" class="avatar">م</div>
+            <h2 id="welcomeName">مرحبًا</h2>
+            <p id="dashboardEmail" class="subtitle"></p>
+            <button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- واجهة التطبيق الأصلية كما هي -->
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
+    <div class="auth-orbit auth-orbit-one" aria-hidden="true"></div>
+    <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
+    <div class="auth-card">
+      <div class="auth-brand" aria-hidden="true">أ</div>
+
+      <div class="auth-view" id="authWelcomeView">
+        <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
+        <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
+        <p class="auth-lead" data-i18n="auth.welcomeText">أنشئ حسابك في ثوانٍ وابدأ مشاركة أفكارك ولحظاتك.</p>
+        <button class="auth-secondary-button" id="openLoginButton" type="button" data-i18n="auth.haveAccount">لدي حساب بالفعل</button>
+        <p class="auth-note" data-i18n="auth.privacyNote">بعد التسجيل ستختار اسم مستخدم وكلمة مرور للدخول لاحقاً.</p>
+      </div>
+
+      <div class="auth-view" id="authLoginView" hidden>
+        <button class="auth-back-button" id="backToWelcomeButton" type="button" data-i18n="auth.backToWelcome">العودة</button>
+        <p class="eyebrow" data-i18n="auth.loginEyebrow">مرحباً بعودتك</p>
+        <h1 data-i18n="auth.loginTitle">تسجيل الدخول</h1>
+        <p class="auth-lead" data-i18n="auth.loginText">أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للمتابعة.</p>
+        <form class="credentials-form" id="credentialsLoginForm">
+          <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
+          <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
+          <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
+          <div class="password-field">
+            <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <button class="primary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
+          <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
+        </form>
+      </div>
+
+      <div class="auth-view" id="authSetupView" hidden>
+        <p class="eyebrow" data-i18n="auth.setupEyebrow">خطوة أخيرة</p>
+        <h1 data-i18n="auth.setupTitle">أنشئ بيانات دخولك</h1>
+        <p class="auth-lead" data-i18n="auth.setupText">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
+        <form class="credentials-form setup-form" id="accountSetupAuthForm">
+          <label for="authAccountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
+          <input id="authAccountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
+          <label for="authAccountPassword" data-i18n="account.passwordLabel">كلمة المرور</label>
+          <div class="password-field">
+            <input id="authAccountPassword" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <label for="authAccountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+          <div class="password-field">
+            <input id="authAccountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
+            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+            </button>
+          </div>
+          <button class="primary-button full-button" type="submit" data-i18n="auth.continueToApp">المتابعة إلى أثير</button>
+        </form>
+      </div>
+
+      <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">أ</div>
+        <div>
+          <p class="eyebrow" data-i18n="app.eyebrow">مساحتك اليومية</p>
+          <h1 data-i18n="app.name">أثير</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="profile-button" id="openProfileButton" type="button" data-i18n="nav.profile">الملف الشخصي</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" aria-label="التنقل الرئيسي">
+      <button class="tab-button active" type="button" data-tab="posts" data-i18n="nav.posts">المنشورات</button>
+      <button class="tab-button" type="button" data-tab="articles" data-i18n="nav.articles">المقالات</button>
+      <button class="tab-button" type="button" data-tab="videos" data-i18n="nav.videos">الفيديوهات</button>
+      <button class="tab-button" type="button" data-tab="live" data-i18n="nav.live">البث المباشر</button>
+      <button class="tab-button" type="button" data-tab="logs" data-i18n="nav.logs">السجلات</button>
+    </nav>
+
+    <aside class="auth-guard" id="authGuard" hidden role="status">
+      <div>
+        <strong data-i18n="auth.guestTitle">أنت تتصفح كزائر</strong>
+        <p data-i18n="auth.guestRestriction">سجّل الدخول لتتمكن من النشر والتعليق والبث المباشر.</p>
+      </div>
+      <button class="guard-button" id="authGuardButton" type="button" data-i18n="auth.signIn">تسجيل الدخول</button>
+    </aside>
+
+    <main>
+      <section class="content-section active" id="postsSection" data-section="posts">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker" data-i18n="posts.kicker">مساحتك</p>
+            <h2 data-i18n="posts.title">ما الجديد لديك؟</h2>
+          </div>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <form class="composer" id="postForm" data-requires-auth>
+          <div class="avatar avatar-large" id="composerAvatar">أ</div>
+          <div class="composer-fields">
+            <label class="sr-only" for="postInput" data-i18n="posts.inputLabel">اكتب منشوراً</label>
+            <textarea id="postInput" maxlength="500" placeholder="شارك فكرة أو لحظة..." data-i18n-placeholder="posts.inputPlaceholder"></textarea>
+            <div class="composer-footer">
+              <span class="counter" id="postCounter">0/500</span>
+              <button class="primary-button" type="submit" data-i18n="actions.publish">نشر المنشور</button>
             </div>
-            <div class="field">
-              <label for="signupEmail">البريد الإلكتروني</label>
-              <input id="signupEmail" name="email" type="email" dir="ltr" placeholder="name@example.com" required>
+          </div>
+        </form>
+        <div class="feed" id="postsFeed"></div>
+        <div class="empty-state" id="postsEmpty" hidden>
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3 data-i18n="posts.emptyTitle">لا توجد منشورات بعد</h3>
+          <p data-i18n="posts.emptyText">ابدأ الحديث بفكرة صغيرة.</p>
+        </div>
+      </section>
+
+      <section class="content-section" id="articlesSection" data-section="articles">
+        <div class="section-heading">
+          <div><p class="section-kicker" data-i18n="articles.kicker">قراءة عميقة</p><h2 data-i18n="articles.title">مقالات المجتمع</h2></div>
+        </div>
+        <form class="panel-form" id="articleForm" data-requires-auth>
+          <label for="articleTitle" data-i18n="articles.titleLabel">عنوان المقال</label>
+          <input id="articleTitle" maxlength="100" placeholder="عنوان واضح وجذاب" data-i18n-placeholder="articles.titlePlaceholder">
+          <label for="articleContent" data-i18n="articles.contentLabel">محتوى المقال</label>
+          <textarea id="articleContent" maxlength="3000" placeholder="اكتب تجربتك أو معرفتك هنا..." data-i18n-placeholder="articles.contentPlaceholder"></textarea>
+          <button class="primary-button align-start" type="submit" data-i18n="actions.publishArticle">نشر المقال</button>
+        </form>
+        <div class="feed" id="articlesFeed"></div>
+        <div class="empty-state" id="articlesEmpty" hidden><div class="empty-icon" aria-hidden="true">▤</div><h3 data-i18n="articles.emptyTitle">لا توجد مقالات</h3><p data-i18n="articles.emptyText">حوّل خبرتك إلى قصة مفيدة.</p></div>
+      </section>
+
+      <section class="content-section" id="videosSection" data-section="videos">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="videos.kicker">شاهد وشارك</p><h2 data-i18n="videos.title">مقاطع الفيديو</h2></div></div>
+        <form class="panel-form" id="videoForm" data-requires-auth>
+          <label for="videoTitle" data-i18n="videos.titleLabel">عنوان الفيديو</label>
+          <input id="videoTitle" maxlength="120" placeholder="ما الذي سيشاهده الناس؟" data-i18n-placeholder="videos.titlePlaceholder">
+          <label for="videoUrl" data-i18n="videos.urlLabel">رابط الفيديو</label>
+          <input id="videoUrl" type="url" placeholder="https://..." data-i18n-placeholder="videos.urlPlaceholder">
+          <button class="primary-button align-start" type="submit" data-i18n="actions.publishVideo">إضافة الفيديو</button>
+        </form>
+        <div class="feed" id="videosFeed"></div>
+        <div class="empty-state" id="videosEmpty" hidden><div class="empty-icon" aria-hidden="true">▷</div><h3 data-i18n="videos.emptyTitle">لا توجد فيديوهات</h3><p data-i18n="videos.emptyText">أضف رابطاً لمقطع يستحق المشاهدة.</p></div>
+      </section>
+
+      <section class="content-section" id="liveSection" data-section="live">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="live.kicker">حضورك الآن</p><h2 data-i18n="live.title">استوديو البث</h2></div></div>
+        <div class="live-card">
+          <div class="camera-toolbar"><label for="cameraSelect" data-i18n="live.cameraLabel">مصدر الكاميرا</label><select id="cameraSelect" data-requires-auth><option value="" data-i18n="live.defaultCamera">الكاميرا الافتراضية</option></select></div>
+          <div class="preview-frame"><video id="liveVideo" autoplay muted playsinline></video><div class="preview-placeholder" id="previewPlaceholder"><span class="camera-glyph" aria-hidden="true">◉</span><span data-i18n="live.previewHint">فعّل الكاميرا لمعاينة البث</span></div><span class="live-badge" id="liveBadge" hidden data-i18n="live.onAir">مباشر الآن</span></div>
+          <div class="live-controls"><button class="danger-button" id="liveToggle" type="button" data-requires-auth data-i18n="live.start">بدء البث</button><button class="secondary-button" id="cameraStop" type="button" data-requires-auth data-i18n="live.stopCamera">إيقاف الكاميرا</button></div>
+          <p class="helper-text" id="liveStatus" data-i18n="live.ready">جاهز للبث. سيُحفظ التسجيل في السجلات عند الإنهاء.</p>
+        </div>
+      </section>
+
+      <section class="content-section" id="logsSection" data-section="logs">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="logs.kicker">ذكرياتك</p><h2 data-i18n="logs.title">سجلات البث</h2></div></div>
+        <div class="feed" id="logsFeed"></div>
+        <div class="empty-state" id="logsEmpty" hidden><div class="empty-icon" aria-hidden="true">◷</div><h3 data-i18n="logs.emptyTitle">السجل فارغ</h3><p data-i18n="logs.emptyText">ستظهر تسجيلاتك هنا بعد إنهاء بث مباشر.</p></div>
+      </section>
+
+      <section class="content-section" id="profileSection" data-section="profile">
+        <div class="section-heading"><div><p class="section-kicker" data-i18n="profile.kicker">هويتك الرقمية</p><h2 data-i18n="profile.title">الملف الشخصي</h2></div></div>
+        <div class="profile-card">
+          <div class="profile-summary"><div class="avatar avatar-profile" id="profileAvatar">أ</div><div><h3 id="profileName">مستخدم أثير</h3><p id="profileHandle">@atheer_user</p></div></div>
+          <p class="profile-bio" id="profileBio"></p><a class="profile-link" id="profileLink" href="#" target="_blank" rel="noopener" hidden></a>
+          <p class="auth-status" id="googleAuthStatus" role="status"></p>
+          <button class="secondary-button" id="logoutButton" type="button" data-i18n="auth.signOut">تسجيل الخروج</button>
+        </div>
+        <div class="profile-card account-security-card">
+          <div class="account-heading">
+            <div><p class="section-kicker" data-i18n="account.kicker">دخولك الخاص</p><h3 data-i18n="account.title">اسم مستخدم وكلمة مرور</h3></div>
+            <span class="security-mark" aria-hidden="true">✓</span>
+          </div>
+          <p class="helper-text account-intro" data-i18n="account.description">أنشئ بيانات دخول إضافية لتستخدمها لاحقاً.</p>
+          <form class="panel-form embedded-form" id="accountSetupForm">
+            <label for="accountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
+            <input id="accountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
+            <label for="accountPassword" data-i18n="account.passwordLabel">كلمة مرور جديدة</label>
+            <div class="password-field">
+              <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+                <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+                <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+              </button>
             </div>
-            <div class="field">
-              <label for="signupPassword">كلمة المرور</label>
-              <div class="input-wrap">
-                <input id="signupPassword" class="password-input" name="password" type="password" dir="ltr" minlength="6" placeholder="6 أحرف أو أكثر" required>
-                <button class="eye" type="button" data-toggle="signupPassword" aria-label="إظهار كلمة المرور">◉</button>
-              </div>
+            <label for="accountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
+            <div class="password-field">
+              <input id="accountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
+              <button class="password-toggle" type="button" data-password-toggle data-target="accountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
+                <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+                <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
+              </button>
             </div>
-            <div class="field">
-              <label for="signupPasswordConfirm">إعادة كلمة المرور</label>
-              <div class="input-wrap">
-                <input id="signupPasswordConfirm" class="password-input" name="passwordConfirm" type="password" dir="ltr" minlength="6" placeholder="أعد كتابة كلمة المرور" required>
-                <button class="eye" type="button" data-toggle="signupPasswordConfirm" aria-label="إظهار كلمة المرور">◉</button>
-              </div>
-            </div>
-            <button class="primary" type="submit">إنشاء الحساب وإرسال رابط التحقق</button>
+            <button class="primary-button align-start" type="submit" data-i18n="account.save">حفظ بيانات الدخول</button>
           </form>
+          <p class="auth-status" id="accountSetupStatus" role="status"></p>
+          <div class="account-actions">
+            <button class="secondary-button" id="deleteAccountButton" type="button" data-i18n="account.delete">حذف الحساب نهائياً</button>
+          </div>
         </div>
-
-        <div class="view" id="loginView">
-          <h2>تسجيل الدخول</h2>
-          <p class="subtitle">أهلًا بعودتك، أدخل بيانات حسابك.</p>
-          <form id="loginForm">
-            <div class="field">
-              <label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label>
-              <input id="loginEmail" name="email" type="text" dir="ltr" placeholder="name@example.com أو اسم المستخدم" required>
-            </div>
-            <div class="field">
-              <label for="loginPassword">كلمة المرور</label>
-              <div class="input-wrap">
-                <input id="loginPassword" class="password-input" name="password" type="password" dir="ltr" placeholder="كلمة المرور" required>
-                <button class="eye" type="button" data-toggle="loginPassword" aria-label="إظهار كلمة المرور">◉</button>
-              </div>
-            </div>
-            <div class="row">
-              <span></span>
-              <button id="resetPassword" class="link-button" type="button">نسيت كلمة المرور؟</button>
-            </div>
-            <button class="primary" type="submit">تسجيل الدخول</button>
-          </form>
-        </div>
-
-        <div id="message" class="message" role="status" aria-live="polite"></div>
-      </div>
-
-      <div id="verificationView" class="view">
-        <div class="verification-card">
-          <div class="verification-icon">✉</div>
-          <h3>تحقق من بريدك الإلكتروني</h3>
-          <p id="verificationText">أرسلنا رابط التحقق إلى بريدك. افتح البريد واضغط على رابط التحقق ثم عد هنا.</p>
-          <button id="checkVerification" class="primary" type="button">تحقق الآن</button>
-          <button id="resendVerification" class="secondary" type="button">إعادة إرسال الرابط</button>
-        </div>
-      </div>
-
-      <div id="dashboardView" class="view">
-        <div class="dashboard">
-          <div id="avatar" class="avatar">م</div>
-          <h2 id="welcomeName">مرحبًا</h2>
-          <p id="dashboardEmail" class="subtitle"></p>
-          <button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button>
-        </div>
-      </div>
-    </section>
-  </main>
+        <form class="panel-form" id="profileForm">
+          <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
+          <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
+          <label for="profileBioInput" data-i18n="profile.bioLabel">النبذة</label><textarea id="profileBioInput" maxlength="240" data-i18n-placeholder="profile.bioPlaceholder"></textarea>
+          <label for="profileLinkInput" data-i18n="profile.linkLabel">رابطك الشخصي</label><input id="profileLinkInput" type="url" placeholder="https://example.com" data-i18n-placeholder="profile.linkPlaceholder">
+          <label for="avatarInput" class="upload-label" data-i18n="profile.avatarLabel">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit" data-i18n="actions.save">حفظ التعديلات</button>
+        </form>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyDVjR1knAFnh5AYqHmbU8p1bqSffi8EHgQ",
@@ -304,16 +536,25 @@
       measurementId: "G-CPT67VQNLX"
     };
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
     const auth = firebase.auth();
     const db = firebase.firestore();
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    const $ = (id) => document.getElementById(id);
+    const gateRoot = document.getElementById("signupGate");
+    const appShell = document.getElementById("appShell");
+    const $ = (id) => gateRoot.querySelector("#" + id);
     const authArea = $("authArea");
     const verificationView = $("verificationView");
     const dashboardView = $("dashboardView");
     const message = $("message");
+
+    function openMainApp() {
+      if (gateRoot) gateRoot.hidden = true;
+      if (appShell) appShell.hidden = false;
+    }
 
     function showMessage(text, type = "") {
       message.textContent = text;
@@ -351,17 +592,17 @@
       return "تعذر إكمال العملية. تحقق من تفعيل مزود البريد وكلمة المرور وإضافة النطاق الحالي إلى النطاقات المصرح بها.";
     }
 
-    document.querySelectorAll(".tab").forEach((tab) => {
+    gateRoot.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        gateRoot.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
         tab.classList.add("active");
-        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+        gateRoot.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
         $(tab.dataset.tab + "View").classList.add("active");
         showMessage("");
       });
     });
 
-    document.querySelectorAll("[data-toggle]").forEach((button) => {
+    gateRoot.querySelectorAll("[data-toggle]").forEach((button) => {
       button.addEventListener("click", () => {
         const input = $(button.dataset.toggle);
         const visible = input.type === "text";
@@ -449,6 +690,8 @@
         if (!credential.user.emailVerified) {
           switchView("verification");
           $("verificationText").textContent = `حسابك موجود، لكن بريدك ${email} لم يتم التحقق منه بعد. افتح البريد واضغط على رابط التحقق.`;
+        } else {
+          openMainApp();
         }
       } catch (error) {
         showMessage(errorText(error), "error");
@@ -502,7 +745,7 @@
       await user.reload();
       if (user.emailVerified) {
         window.localStorage.removeItem("pendingVerificationEmail");
-        showDashboard(user);
+        openMainApp();
       } else {
         showMessage("لم يتم التحقق بعد. افتح رابط البريد وأعد المحاولة.", "error");
       }
@@ -510,31 +753,33 @@
 
     $("logoutButton").addEventListener("click", () => auth.signOut());
 
-    function showDashboard(user) {
-      switchView("dashboard");
-      const name = user.displayName || "مستخدم";
-      $("welcomeName").textContent = `مرحبًا، ${name}`;
-      $("dashboardEmail").textContent = user.email || "";
-      $("avatar").textContent = Array.from(name)[0] || "م";
-    }
-
     auth.onAuthStateChanged(async (user) => {
       if (!user) {
+        if (gateRoot) gateRoot.hidden = false;
+        if (appShell) appShell.hidden = true;
         switchView("auth");
         return;
       }
       const pendingVerification = window.localStorage.getItem("pendingVerificationEmail");
       await user.reload();
       if (pendingVerification && !user.emailVerified) {
+        if (gateRoot) gateRoot.hidden = false;
+        if (appShell) appShell.hidden = true;
         switchView("verification");
         return;
       }
       if (pendingVerification && user.emailVerified) {
         window.localStorage.removeItem("pendingVerificationEmail");
       }
-      if (user.emailVerified) showDashboard(user);
-      else switchView("verification");
+      if (user.emailVerified) {
+        openMainApp();
+      } else {
+        if (gateRoot) gateRoot.hidden = false;
+        if (appShell) appShell.hidden = true;
+        switchView("verification");
+      }
     });
   </script>
+  <script type="module" src="main.js"></script>
 </body>
 </html>
