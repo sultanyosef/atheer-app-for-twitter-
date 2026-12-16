@@ -10,8 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
-  <!-- ستايل مستقل خاص بصفحة التسجيل فقط -->
+  <!-- ستايل مستقل خاص بصفحة التسجيل الجديدة فقط -->
   <style>
+    [hidden],
+    #authScreen {
+      display: none !important;
+    }
     .signup-gate {
       --primary: #7c4dff;
       --primary-dark: #6540d9;
@@ -191,8 +195,6 @@
     .signup-gate .verification-card h3 { margin: 0 0 8px; }
     .signup-gate .verification-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
     .signup-gate .secondary { width: 100%; height: 46px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 700 14px "Tajawal", sans-serif; cursor: pointer; }
-    .signup-gate .dashboard { text-align: center; }
-    .signup-gate .avatar { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 50%; background: #ede7ff; color: var(--primary); font-size: 28px; font-weight: 800; }
     @media (max-width: 760px) {
       .signup-gate { padding: 0; background: #fff; }
       .signup-gate .shell { min-height: 100vh; grid-template-columns: 1fr; border: 0; border-radius: 0; box-shadow: none; }
@@ -204,7 +206,7 @@
   </style>
 </head>
 <body>
-  <!-- واجهة التسجيل والدخول قبل فتح التطبيق -->
+  <!-- واجهة التسجيل والدخول الجديدة فقط -->
   <section class="signup-gate" id="signupGate" aria-label="تسجيل الدخول وإنشاء حساب">
     <main class="shell">
       <section class="brand-panel" aria-label="تعريف التطبيق">
@@ -285,88 +287,17 @@
             <p id="verificationText">أرسلنا رابط التحقق إلى بريدك. افتح البريد واضغط على رابط التحقق ثم عد هنا.</p>
             <button id="checkVerification" class="primary" type="button">تحقق الآن</button>
             <button id="resendVerification" class="secondary" type="button">إعادة إرسال الرابط</button>
-          </div>
-        </div>
-
-        <div id="dashboardView" class="view">
-          <div class="dashboard">
-            <div id="avatar" class="avatar">م</div>
-            <h2 id="welcomeName">مرحبًا</h2>
-            <p id="dashboardEmail" class="subtitle"></p>
-            <button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button>
+            <button id="backToSignupLogin" class="link-button" style="margin-top: 14px;" type="button">العودة لتسجيل الدخول</button>
           </div>
         </div>
       </section>
     </main>
   </section>
 
-  <!-- واجهة التطبيق الأصلية كما هي -->
-  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
-    <div class="auth-orbit auth-orbit-one" aria-hidden="true"></div>
-    <div class="auth-orbit auth-orbit-two" aria-hidden="true"></div>
-    <div class="auth-card">
-      <div class="auth-brand" aria-hidden="true">أ</div>
+  <!-- عنصر مخفي تماماً لتفادي أي خطأ برمجي في main.js دون إظهار الشاشة القديمة -->
+  <div id="authScreen" hidden aria-hidden="true"></div>
 
-      <div class="auth-view" id="authWelcomeView">
-        <p class="eyebrow" data-i18n="auth.eyebrow">مساحتك العربية تبدأ هنا</p>
-        <h1 id="authTitle" data-i18n="auth.welcomeTitle">مرحباً بك في أثير</h1>
-        <p class="auth-lead" data-i18n="auth.welcomeText">أنشئ حسابك في ثوانٍ وابدأ مشاركة أفكارك ولحظاتك.</p>
-        <button class="auth-secondary-button" id="openLoginButton" type="button" data-i18n="auth.haveAccount">لدي حساب بالفعل</button>
-        <p class="auth-note" data-i18n="auth.privacyNote">بعد التسجيل ستختار اسم مستخدم وكلمة مرور للدخول لاحقاً.</p>
-      </div>
-
-      <div class="auth-view" id="authLoginView" hidden>
-        <button class="auth-back-button" id="backToWelcomeButton" type="button" data-i18n="auth.backToWelcome">العودة</button>
-        <p class="eyebrow" data-i18n="auth.loginEyebrow">مرحباً بعودتك</p>
-        <h1 data-i18n="auth.loginTitle">تسجيل الدخول</h1>
-        <p class="auth-lead" data-i18n="auth.loginText">أدخل اسم المستخدم أو البريد الإلكتروني وكلمة المرور للمتابعة.</p>
-        <form class="credentials-form" id="credentialsLoginForm">
-          <label for="loginIdentifier" data-i18n="auth.usernameOrEmail">اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="loginIdentifier" autocomplete="username" required data-i18n-placeholder="auth.usernamePlaceholder" placeholder="اسم المستخدم أو البريد الإلكتروني">
-          <label for="loginPassword" data-i18n="auth.password">كلمة المرور</label>
-          <div class="password-field">
-            <input id="loginPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="أدخل كلمة المرور">
-            <button class="password-toggle" type="button" data-password-toggle data-target="loginPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
-              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
-            </button>
-          </div>
-          <button class="primary-button full-button" type="submit" data-i18n="auth.loginWithPassword">تسجيل الدخول</button>
-          <button class="text-button" id="forgotPasswordButton" type="button" data-i18n="auth.forgotPassword">نسيت كلمة المرور؟</button>
-        </form>
-      </div>
-
-      <div class="auth-view" id="authSetupView" hidden>
-        <p class="eyebrow" data-i18n="auth.setupEyebrow">خطوة أخيرة</p>
-        <h1 data-i18n="auth.setupTitle">أنشئ بيانات دخولك</h1>
-        <p class="auth-lead" data-i18n="auth.setupText">اختر اسم مستخدم وكلمة مرور، ثم تابع إلى أثير.</p>
-        <form class="credentials-form setup-form" id="accountSetupAuthForm">
-          <label for="authAccountUsername" data-i18n="account.usernameLabel">اسم المستخدم</label>
-          <input id="authAccountUsername" maxlength="32" autocomplete="username" required data-i18n-placeholder="account.usernamePlaceholder" placeholder="مثال: atheer_user">
-          <label for="authAccountPassword" data-i18n="account.passwordLabel">كلمة المرور</label>
-          <div class="password-field">
-            <input id="authAccountPassword" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.passwordPlaceholder" placeholder="6 أحرف على الأقل">
-            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPassword" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
-              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
-            </button>
-          </div>
-          <label for="authAccountPasswordConfirm" data-i18n="account.confirmPasswordLabel">تأكيد كلمة المرور</label>
-          <div class="password-field">
-            <input id="authAccountPasswordConfirm" type="password" minlength="6" autocomplete="new-password" required data-i18n-placeholder="account.confirmPasswordPlaceholder" placeholder="أعد كتابة كلمة المرور">
-            <button class="password-toggle" type="button" data-password-toggle data-target="authAccountPasswordConfirm" data-i18n-aria-label="auth.showPassword" aria-label="إظهار كلمة المرور">
-              <span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.2 12s3.4-5.2 9.8-5.2S21.8 12 21.8 12 18.4 17.2 12 17.2 2.2 12 2.2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-              <span class="eye-icon eye-closed" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m3 3 18 18M10.6 6.9A10.8 10.8 0 0 1 12 6.8c6.4 0 9.8 5.2 9.8 5.2a17.2 17.2 0 0 1-3 3.3M6.2 6.9C3.6 8.4 2.2 12 2.2 12s3.4 5.2 9.8 5.2c1.3 0 2.4-.2 3.4-.6"></path></svg></span>
-            </button>
-          </div>
-          <button class="primary-button full-button" type="submit" data-i18n="auth.continueToApp">المتابعة إلى أثير</button>
-        </form>
-      </div>
-
-      <div class="auth-error" id="authError" role="status" aria-live="polite" hidden></div>
-    </div>
-  </section>
-
+  <!-- التطبيق الرئيسي يفتح مباشرة بعد صفحة التسجيل الجديدة -->
   <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
       <div class="brand-block">
@@ -548,7 +479,6 @@
     const $ = (id) => gateRoot.querySelector("#" + id);
     const authArea = $("authArea");
     const verificationView = $("verificationView");
-    const dashboardView = $("dashboardView");
     const message = $("message");
 
     function openMainApp() {
@@ -556,15 +486,16 @@
       if (appShell) appShell.hidden = false;
     }
 
+    function showGate(view = "auth") {
+      if (appShell) appShell.hidden = true;
+      if (gateRoot) gateRoot.hidden = false;
+      authArea.classList.toggle("view", view !== "auth");
+      verificationView.classList.toggle("active", view === "verification");
+    }
+
     function showMessage(text, type = "") {
       message.textContent = text;
       message.className = "message" + (type ? " " + type : "");
-    }
-
-    function switchView(view) {
-      authArea.classList.toggle("view", view !== "auth");
-      verificationView.classList.toggle("active", view === "verification");
-      dashboardView.classList.toggle("active", view === "dashboard");
     }
 
     function errorText(error) {
@@ -642,7 +573,7 @@
         });
         await user.updateProfile({ displayName: name });
         window.localStorage.setItem("pendingVerificationEmail", email);
-        switchView("verification");
+        showGate("verification");
         try {
           await user.sendEmailVerification();
           $("verificationText").textContent = `تم إنشاء حسابك. أرسلنا رابط التحقق إلى ${email}. افتح الرابط ثم ارجع واضغط "تحقق الآن".`;
@@ -662,7 +593,7 @@
           showMessage("اسم المستخدم مستخدم بالفعل؛ اختر اسمًا آخر.", "error");
         } else if (user) {
           window.localStorage.setItem("pendingVerificationEmail", email);
-          switchView("verification");
+          showGate("verification");
           $("verificationText").textContent = `تم إنشاء الحساب، لكن تعذر إكمال حفظ بياناته. ${errorText(error)}`;
         } else {
           showMessage(errorText(error), "error");
@@ -688,7 +619,7 @@
         }
         const credential = await auth.signInWithEmailAndPassword(email, password);
         if (!credential.user.emailVerified) {
-          switchView("verification");
+          showGate("verification");
           $("verificationText").textContent = `حسابك موجود، لكن بريدك ${email} لم يتم التحقق منه بعد. افتح البريد واضغط على رابط التحقق.`;
         } else {
           openMainApp();
@@ -738,7 +669,7 @@
     $("checkVerification").addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user) {
-        switchView("auth");
+        showGate("auth");
         showMessage("يرجى تسجيل الدخول أو إعادة إنشاء الحساب.", "error");
         return;
       }
@@ -751,21 +682,26 @@
       }
     });
 
-    $("logoutButton").addEventListener("click", () => auth.signOut());
+    $("backToSignupLogin").addEventListener("click", async () => {
+      window.localStorage.removeItem("pendingVerificationEmail");
+      await auth.signOut();
+      showGate("auth");
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => auth.signOut());
 
     auth.onAuthStateChanged(async (user) => {
       if (!user) {
-        if (gateRoot) gateRoot.hidden = false;
-        if (appShell) appShell.hidden = true;
-        switchView("auth");
+        showGate("auth");
         return;
       }
+      try {
+        await user.reload();
+      } catch (e) {}
+
       const pendingVerification = window.localStorage.getItem("pendingVerificationEmail");
-      await user.reload();
       if (pendingVerification && !user.emailVerified) {
-        if (gateRoot) gateRoot.hidden = false;
-        if (appShell) appShell.hidden = true;
-        switchView("verification");
+        showGate("verification");
         return;
       }
       if (pendingVerification && user.emailVerified) {
@@ -774,9 +710,7 @@
       if (user.emailVerified) {
         openMainApp();
       } else {
-        if (gateRoot) gateRoot.hidden = false;
-        if (appShell) appShell.hidden = true;
-        switchView("verification");
+        showGate("verification");
       }
     });
   </script>
