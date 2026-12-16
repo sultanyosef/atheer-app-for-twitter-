@@ -2,6 +2,9 @@
 let auth;
 let db;
 let onReady;
+let passwordLogin = false;
+// هل دخل المستخدم للتو بكلمة مروره؟
+export const usedPassword = () => passwordLogin;
 
 const $ = (id) => document.getElementById(id);
 const USERNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u;
@@ -127,7 +130,13 @@ export function bindEmailAuth(options) {
   // الدخول بالبريد أو اسم المستخدم
   onSubmit('signinForm', async () => {
     const email = await resolveEmail($('signinIdentifier').value);
-    await auth.signInWithEmailAndPassword(email, $('signinPassword').value);
+    passwordLogin = true;
+    try {
+      await auth.signInWithEmailAndPassword(email, $('signinPassword').value);
+    } catch (error) {
+      passwordLogin = false;
+      throw error;
+    }
   });
 
   // نسيت كلمة المرور
@@ -153,4 +162,5 @@ export function bindEmailAuth(options) {
   });
   $('cancelSetupButton').addEventListener('click', () => auth.signOut());
   $('cancelVerifyButton').addEventListener('click', () => auth.signOut());
+  auth.onAuthStateChanged((user) => { if (!user) passwordLogin = false; });
 }
