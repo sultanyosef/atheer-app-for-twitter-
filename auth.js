@@ -4,19 +4,8 @@ let db;
 let onReady;
 
 const $ = (id) => document.getElementById(id);
-const EMAIL_KEY = 'atheerSignupEmail';
-// نفس قواعد الملف القديم: تقبل العربية والنقطة والشرطة
 const USERNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u;
 const usernameKey = (v) => String(v || '').trim().toLocaleLowerCase('ar');
-let completingLink = false;
-export const isLinkPending = () => completingLink;
-
-const remember = {
-  get() { try { return localStorage.getItem(EMAIL_KEY); } catch { return null; } },
-  set(v) { try { localStorage.setItem(EMAIL_KEY, v); } catch {} },
-  clear() { try { localStorage.removeItem(EMAIL_KEY); } catch {} }
-};
-
 export function showView(id) {
   document.querySelectorAll('#authScreen .auth-view').forEach((v) => { v.hidden = v.id !== id; });
   message('');
@@ -28,6 +17,8 @@ function message(text) {
 }
 
 const ERRORS = {
+  'auth/email-already-in-use': 'هذا البريد مسجل. ادخل من "لدي حساب مسبقاً" أو استخدم "نسيت كلمة المرور".',
+  'auth/quota-exceeded': 'بلغ الموقع الحد اليومي للرسائل. حاول غداً.',
   'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
   'auth/invalid-credential': 'بيانات الدخول غير صحيحة.',
   'auth/wrong-password': 'بيانات الدخول غير صحيحة.',
@@ -70,12 +61,9 @@ async function resolveEmail(identifier) {
   return snap.data().email;
 }
 
-// 2) فتح الرابط
-async function finishEmailLink(email) {
-  await auth.signInWithEmailLink(email, location.href);
-  completingLink = false;
-  remember.clear();
-  history.replaceState(null, '', location.pathname);
+// الرسالة التي فيها رابط التوثيق
+function sendVerification() {
+  return auth.currentUser.sendEmailVerification({ url: location.origin + location.pathname });
 }
 
 // يستدعيها main.js بعد تهيئة Firebase
@@ -85,18 +73,32 @@ export function bindEmailAuth(options) {
   auth.languageCode = 'ar';
   onReady = options.onReady;
 
-  // 1) إرسال رابط التحقق
+  // 1) إنشاء الحساب وإرسال رابط التوثيق
   onSubmit('signupForm', async () => {
     const email = $('signupEmail').value.trim().toLowerCase();
-    await auth.sendSignInLinkToEmail(email, {
-      url: location.origin + location.pathname,
-      handleCodeInApp: true
-    });
-    remember.set(email);
-    message('أرسلنا رابط التحقق إلى بريدك. افتحه للمتابعة، وتفقد مجلد الرسائل غير المرغوبة.');
+    // كلمة مرور عشوائية مؤقتة يستبدلها المستخدم بعد التوثيق
+    const temporary = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
+    await auth.createUserWithEmailAndPassword(email, `Aa1!${temporary}`);
+    await sendVerification();
   });
 
-  onSubmit('confirmEmailForm', () => finishEmailLink($('confirmEmail').value.trim().toLowerCase()));
+  // 2) بعد الضغط على الرابط
+  onSubmit('verifyForm', async () => {
+    await auth.currentUser.reload();
+    if (!auth.currentUser.emailVerified) throw fail('لم يتم التوثيق بعد. افتح الرابط في بريدك ثم اضغط متابعة.');
+    await onReady();
+  });
+
+  $('resendButton').addEventListener('click', async (event) => {
+    event.target.disabled = true;
+    try {
+      await sendVerification();
+      message('أعدنا إرسال الرسالة.');
+    } catch (error) {
+      message(ERRORS[error.code] || 'تعذر الإرسال. حاول لاحقاً.');
+    }
+    setTimeout(() => { event.target.disabled = false; }, 30000);
+  });
 
   // 3) اسم المستخدم وكلمة المرور
   onSubmit('completeForm', async () => {
@@ -150,22 +152,5 @@ export function bindEmailAuth(options) {
     });
   });
   $('cancelSetupButton').addEventListener('click', () => auth.signOut());
-  $('cancelLinkButton').addEventListener('click', () => {
-    completingLink = false;
-    history.replaceState(null, '', location.pathname);
-    showView('authSignupView');
-  });
-
-  completingLink = auth.isSignInWithEmailLink(location.href);
-  if (!completingLink) return;
-  const saved = remember.get();
-  if (saved) {
-    finishEmailLink(saved).catch((error) => {
-      console.error(error);
-      showView('authConfirmView');
-      message(ERRORS[error.code] || 'تعذر التحقق من الرابط.');
-    });
-  } else {
-    showView('authConfirmView'); // فُتح الرابط على جهاز أو متصفح آخر
-  }
+  $('cancelVerifyButton').addEventListener('click', () => auth.signOut());
 }
