@@ -1,6 +1,6 @@
 import { bindAccountAuth } from './account-auth.js';
 import { authErrorKey, initializeFirebase, keepAuthSession, signOut } from './firebase-auth.js';
-import { bindEmailAuth, showView } from './auth.js';
+import { bindEmailAuth, showView, usedPassword } from './auth.js';
 
 const state = {
   user: null,
@@ -373,6 +373,15 @@ async function handleAuthState(user) {
   state.user = user;
   await loadProfile(user);
   if (state.user?.uid !== user.uid) return;
+  // من دخل بكلمة مروره لا يُطلب منه إنشاؤها من جديد
+  if (usedPassword() && !state.profile?.passwordSet) {
+    state.profile = { ...state.profile, passwordSet: true };
+    try {
+      await state.db.collection('users').doc(user.uid).set({ passwordSet: true }, { merge: true });
+    } catch (error) {
+      console.warn('Could not mark account as complete:', error);
+    }
+  }
   if (!hasCompletedAccount(user)) {
     setWorkspaceAccess(false);
     showView('authCompleteView');
