@@ -385,14 +385,14 @@
           showMessage("يوجد حساب بهذا البريد بالفعل. استخدم تسجيل الدخول.", "error");
           return;
         }
-        const actionCodeSettings = {
-          url: window.location.href.split("#")[0].split("?")[0],
-          handleCodeInApp: true
-        };
-        await auth.sendSignInLinkToEmail(email, actionCodeSettings);
-        window.localStorage.setItem("emailForSignIn", email);
+        const temporaryPassword = Array.from(window.crypto.getRandomValues(new Uint32Array(8)))
+          .map((value) => value.toString(36))
+          .join("") + "Aa1!";
+        const credential = await auth.createUserWithEmailAndPassword(email, temporaryPassword);
+        await credential.user.sendEmailVerification();
         switchView("verification");
-        $("verificationText").textContent = `أرسلنا رابط التحقق إلى ${email}. افتح البريد واضغط على الرابط من هذا الجهاز لإكمال إنشاء حسابك.`;
+        $("verificationText").textContent = `أرسلنا رابط التحقق إلى ${email}. افتح البريد واضغط على رابط التحقق ثم ارجع واضغط "تحقق الآن".`;
+        window.localStorage.setItem("pendingVerificationEmail", email);
       } catch (error) {
         showMessage(errorText(error), "error");
       } finally {
@@ -418,8 +418,6 @@
       button.disabled = true;
       showMessage("");
       try {
-        await auth.currentUser.updatePassword(password);
-        await auth.currentUser.updateProfile({ displayName: name });
         const usernameRef = db.collection("usernames").doc(usernameKey);
         await db.runTransaction(async (transaction) => {
           const snapshot = await transaction.get(usernameRef);
@@ -430,7 +428,9 @@
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         });
-        window.localStorage.removeItem("emailForSignIn");
+        await auth.currentUser.updatePassword(password);
+        await auth.currentUser.updateProfile({ displayName: name });
+        window.localStorage.removeItem("pendingVerificationEmail");
         completingEmailSignUp = false;
         showDashboard(auth.currentUser);
       } catch (error) {
@@ -491,12 +491,12 @@
 
     $("resendVerification").addEventListener("click", async () => {
       try {
-        const email = window.localStorage.getItem("emailForSignIn") || $("signupEmail").value.trim();
-        if (!email) return;
-        await auth.sendSignInLinkToEmail(email, {
-          url: window.location.href.split("#")[0].split("?")[0],
-          handleCodeInApp: true
-        });
+        const user = auth.currentUser;
+        if (!user) {
+          showMessage("يرجى البدء بإنشاء الحساب مرة أخرى.", "error");
+          return;
+        }
+        await user.sendEmailVerification();
         showMessage("تمت إعادة إرسال رابط التحقق.", "success");
       } catch (error) {
         showMessage(errorText(error), "error");
@@ -504,7 +504,22 @@
     });
 
     $("checkVerification").addEventListener("click", async () => {
-      showMessage("افتح رابط التحقق من البريد الإلكتروني، ثم ستنتقل إلى شاشة إكمال الحساب.", "success");
+      const user = auth.currentUser;
+      if (!user) {
+        switchView("auth");
+        showMessage("يرجى تسجيل الدخول أو إعادة إنشاء الحساب.", "error");
+        return;
+      }
+      await user.reload();
+      if (user.emailVerified) {
+        completingEmailSignUp = true;
+        switchView("auth");
+        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+        $("setupView").classList.add("active");
+        showMessage("");
+      } else {
+        showMessage("لم يتم التحقق بعد. افتح رابط البريد وأعد المحاولة.", "error");
+      }
     });
 
     $("logoutButton").addEventListener("click", () => auth.signOut());
@@ -522,39 +537,21 @@
         switchView("auth");
         return;
       }
-      if (completingEmailSignUp) {
+      const pendingVerification = window.localStorage.getItem("pendingVerificationEmail");
+      await user.reload();
+      if (pendingVerification && !user.emailVerified) {
+        switchView("verification");
+        return;
+      }
+      if (pendingVerification && user.emailVerified) {
         switchView("auth");
         document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
         $("setupView").classList.add("active");
         return;
       }
-      await user.reload();
       if (user.emailVerified) showDashboard(user);
       else switchView("verification");
     });
-
-    if (auth.isSignInWithEmailLink(window.location.href)) {
-      let email = window.localStorage.getItem("emailForSignIn");
-      if (!email) {
-        email = window.prompt("أدخل البريد الإلكتروني الذي أرسلنا إليه رابط التحقق:");
-      }
-      if (email) {
-        completingEmailSignUp = true;
-        auth.signInWithEmailLink(email, window.location.href)
-          .then((result) => {
-            switchView("auth");
-            document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
-            $("setupView").classList.add("active");
-            showMessage("");
-            window.history.replaceState({}, document.title, window.location.pathname);
-          })
-          .catch((error) => {
-            completingEmailSignUp = false;
-            switchView("auth");
-            showMessage(errorText(error), "error");
-          });
-      }
-    }
   </script>
 </body>
 </html>
