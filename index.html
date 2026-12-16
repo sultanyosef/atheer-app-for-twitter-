@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07131b">
   <title>أثير — منصتك الاجتماعية</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -12,10 +13,6 @@
 
   <!-- ستايل مستقل خاص بصفحة التسجيل الجديدة فقط -->
   <style>
-    [hidden],
-    #authScreen {
-      display: none !important;
-    }
     .signup-gate {
       --primary: #7c4dff;
       --primary-dark: #6540d9;
@@ -37,6 +34,9 @@
       display: grid;
       place-items: center;
       padding: 24px;
+    }
+    .signup-gate[hidden] {
+      display: none !important;
     }
     .signup-gate *,
     .signup-gate *::before,
@@ -206,7 +206,7 @@
   </style>
 </head>
 <body>
-  <!-- واجهة التسجيل والدخول الجديدة فقط -->
+  <!-- واجهة التسجيل والدخول الجديدة قبل فتح التطبيق -->
   <section class="signup-gate" id="signupGate" aria-label="تسجيل الدخول وإنشاء حساب">
     <main class="shell">
       <section class="brand-panel" aria-label="تعريف التطبيق">
@@ -287,17 +287,14 @@
             <p id="verificationText">أرسلنا رابط التحقق إلى بريدك. افتح البريد واضغط على رابط التحقق ثم عد هنا.</p>
             <button id="checkVerification" class="primary" type="button">تحقق الآن</button>
             <button id="resendVerification" class="secondary" type="button">إعادة إرسال الرابط</button>
-            <button id="backToSignupLogin" class="link-button" style="margin-top: 14px;" type="button">العودة لتسجيل الدخول</button>
+            <button id="backToLoginFromVerify" class="link-button" style="margin-top: 14px;" type="button">العودة لتسجيل الدخول</button>
           </div>
         </div>
       </section>
     </main>
   </section>
 
-  <!-- عنصر مخفي تماماً لتفادي أي خطأ برمجي في main.js دون إظهار الشاشة القديمة -->
-  <div id="authScreen" hidden aria-hidden="true"></div>
-
-  <!-- التطبيق الرئيسي يفتح مباشرة بعد صفحة التسجيل الجديدة -->
+  <!-- التطبيق الرئيسي -->
   <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
       <div class="brand-block">
@@ -319,14 +316,6 @@
       <button class="tab-button" type="button" data-tab="live" data-i18n="nav.live">البث المباشر</button>
       <button class="tab-button" type="button" data-tab="logs" data-i18n="nav.logs">السجلات</button>
     </nav>
-
-    <aside class="auth-guard" id="authGuard" hidden role="status">
-      <div>
-        <strong data-i18n="auth.guestTitle">أنت تتصفح كزائر</strong>
-        <p data-i18n="auth.guestRestriction">سجّل الدخول لتتمكن من النشر والتعليق والبث المباشر.</p>
-      </div>
-      <button class="guard-button" id="authGuardButton" type="button" data-i18n="auth.signIn">تسجيل الدخول</button>
-    </aside>
 
     <main>
       <section class="content-section active" id="postsSection" data-section="posts">
@@ -484,6 +473,7 @@
     function openMainApp() {
       if (gateRoot) gateRoot.hidden = true;
       if (appShell) appShell.hidden = false;
+      window.dispatchEvent(new CustomEvent("atheer:authenticated"));
     }
 
     function showGate(view = "auth") {
@@ -572,6 +562,13 @@
           });
         });
         await user.updateProfile({ displayName: name });
+        await db.collection("users").doc(user.uid).set({
+          name,
+          username: name,
+          usernameLower: usernameKey,
+          email: user.email || "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
         window.localStorage.setItem("pendingVerificationEmail", email);
         showGate("verification");
         try {
@@ -682,7 +679,7 @@
       }
     });
 
-    $("backToSignupLogin").addEventListener("click", async () => {
+    $("backToLoginFromVerify").addEventListener("click", async () => {
       window.localStorage.removeItem("pendingVerificationEmail");
       await auth.signOut();
       showGate("auth");
