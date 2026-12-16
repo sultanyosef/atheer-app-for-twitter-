@@ -27,6 +27,10 @@ form{display:grid;gap:10px}input,textarea{width:100%}[hidden]{display:none!impor
 </form>
 <p id="result" role="status"></p>
 <script>
+// ضع هنا المفتاح الذي يصلك من web3forms.com
+const ACCESS_KEY = 'b469a45c-552c-47b5-9e05-c8deb8ff3dbd';
+const MY_EMAIL = 'sula50111@gmail.com';
+
 document.getElementById('contactForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.target;
@@ -37,19 +41,29 @@ document.getElementById('contactForm').addEventListener('submit', async (event) 
   say('جارٍ الإرسال...', 'Sending...');
   try {
     const data = Object.fromEntries(new FormData(form));
-    data._subject = 'رسالة من أثير';
-    const response = await fetch('https://formsubmit.co/ajax/sula50111@gmail.com', {
+    delete data._honey;
+    if (!ACCESS_KEY) {
+      // لا يوجد مفتاح بعد: نفتح تطبيق البريد برسالة جاهزة
+      location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent('رسالة من أثير')}&body=${encodeURIComponent(`${data.message}\n\n${data.name}\n${data.email}`)}`;
+      say('فتحنا تطبيق البريد، اضغط إرسال هناك.', 'Your email app was opened. Press send there.');
+      return;
+    }
+    const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify({ ...data, access_key: ACCESS_KEY, subject: 'رسالة من أثير' })
     });
     const body = await response.json();
-    if (!response.ok || String(body.success) !== 'true') throw new Error(body.message);
+    if (!response.ok || !body.success) throw new Error(body.message);
     form.reset();
     say('وصلت رسالتك، شكراً لك.', 'Your message was sent. Thank you.');
   } catch (error) {
     console.error(error);
-    say('تعذر الإرسال. حاول لاحقاً.', 'Could not send. Try again later.');
+    result.textContent = '';
+    const link = document.createElement('a');
+    link.href = `mailto:${MY_EMAIL}`;
+    link.textContent = MY_EMAIL;
+    result.append(window.miniappI18n.lang === 'en' ? 'Could not send. Email us: ' : 'تعذر الإرسال. راسلنا على: ', link);
   } finally {
     button.disabled = false;
   }
