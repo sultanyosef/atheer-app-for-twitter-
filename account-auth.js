@@ -97,24 +97,31 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     const key = usernameKey(username);
     const userReference = state.db.collection('users').doc(user.uid);
     const previousKey = usernameKey(state.profile?.username);
-    const profileData = { username, usernameLower: key, email: user.email || '' };
+    const aliasReference = state.db.collection('usernames').doc(key);
+    const existing = await aliasReference.get();
+    if (existing.exists && existing.data()?.uid !== user.uid) {
+      throw new Error('username_taken');
+    }
 
-    // The profile is the source of truth. It works even when a project's
-    // Firestore rules do not include the optional usernames collection.
+    const profileData = {
+      name: state.profile?.name || username,
+      username,
+      usernameLower: key,
+      email: (user.email || '').toLowerCase()
+    };
+
     await userReference.set(profileData, { merge: true });
 
-    try {
-      const aliasReference = state.db.collection('usernames').doc(key);
-      const existing = await aliasReference.get();
-      if (existing.exists && existing.data()?.uid !== user.uid) throw new Error('username_taken');
-      if (previousKey && previousKey !== key) {
-        await state.db.collection('usernames').doc(previousKey).delete().catch(() => {});
-      }
-      await aliasReference.set({ uid: user.uid, email: user.email || '', username, usernameLower: key }, { merge: true });
-    } catch (error) {
-      if (error?.message === 'username_taken') throw error;
-      console.warn('Optional username alias was not saved:', error);
+    if (previousKey && previousKey !== key) {
+      await state.db.collection('usernames').doc(previousKey).delete().catch(() => {});
     }
+
+    await aliasReference.set({
+      uid: user.uid,
+      email: (user.email || '').toLowerCase(),
+      username,
+      usernameLower: key
+    }, { merge: true });
   }
 
   async function saveAccountCredentials(event) {
@@ -150,7 +157,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
           await user.linkWithCredential(credential);
         } catch (error) {
           if (error?.code === 'auth/provider-already-linked') {
-            // A previous submission completed the link. Continue with the name.
+            await user.updatePassword(password);
           } else if (error?.code === 'auth/requires-recent-login') {
             showAuthMessage(t('errors.recentLogin'));
             showToast('errors.recentLogin');
@@ -173,7 +180,13 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
       }
 
       await saveUsername(user, username);
-      state.profile = { ...(state.profile || {}), username };
+      state.profile = {
+        ...(state.profile || {}),
+        name: state.profile?.name || username,
+        username,
+        usernameLower: usernameKey(username),
+        email: (user.email || '').toLowerCase()
+      };
       renderProfile();
       if (fields.password) fields.password.value = '';
       if (fields.confirmation) fields.confirmation.value = '';
@@ -190,35 +203,19 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
     }
   }
 
-  async function deleteAccount(afterReauthentication = false) {
-    if (!state.user || (!afterReauthentication && !window.confirm(t('account.deleteConfirm')))) return;
+  async function deleteAccount() {
+    if (!state.user || !window.confirm(t('account.deleteConfirm'))) return;
     const uidToDelete = state.user.uid;
     const oldUsername = usernameKey(state.profile?.username);
     try {
       await state.user.delete();
-      await state.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+      if (oldUsername) {
+        await state.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+      }
       await state.db.collection('users').doc(uidToDelete).delete().catch(() => {});
       showToast('account.deleted');
     } catch (error) {
       console.error('Could not delete account:', error);
-      if (error?.code === 'auth/requires-recent-login' && !afterReauthentication) {
-        const provider = state.user.providerData?.find((item) => item.providerId === 'google.com');
-        if (provider && state.user.reauthenticateWithRedirect) {
-          const params = new URLSearchParams(window.location.search);
-          params.set('reauth', 'delete');
-          window.history.replaceState({}, document.title, `${window.location.pathname}?${params.toString()}${window.location.hash}`);
-          try {
-            const googleProvider = new window.firebase.auth.GoogleAuthProvider();
-            googleProvider.setCustomParameters({ prompt: 'select_account' });
-            await state.user.reauthenticateWithRedirect(googleProvider);
-            return;
-          } catch (reauthError) {
-            console.error('Recent Google sign-in failed:', reauthError);
-            showToast(authErrorKey(reauthError));
-            return;
-          }
-        }
-      }
       showToast(error?.code === 'auth/requires-recent-login' ? 'errors.recentLogin' : 'errors.accountDelete');
     }
   }
@@ -229,7 +226,4 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
   byId('accountSetupForm')?.addEventListener('submit', saveAccountCredentials);
   byId('accountSetupAuthForm')?.addEventListener('submit', saveAccountCredentials);
   byId('deleteAccountButton')?.addEventListener('click', deleteAccount);
-  state.pendingReauthHandler = async (action) => {
-    if (action === 'delete') await deleteAccount(true);
-  };
 }
