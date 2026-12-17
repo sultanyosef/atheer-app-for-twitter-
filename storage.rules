@@ -1,0 +1,35 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified; }
+    function moderationPath() { return /databases/(default)/documents/moderation/$(request.auth.uid); }
+    function stopped() {
+      return firestore.exists(moderationPath())
+        && (firestore.get(moderationPath()).data.status == 'banned'
+          || firestore.get(moderationPath()).data.until > request.time);
+    }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'sula62011@gmail.com'; }
+    function isMedia(mb) {
+      return request.resource.size < mb * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp|gif|heic|heif)|video/.*)');
+    }
+    function owns(userId) { return signedIn() && request.auth.uid == userId; }
+
+    match /media/{userId}/{file} {
+      allow read: if signedIn();
+      allow create: if owns(userId) && !stopped() && isMedia(50);
+      allow delete: if owns(userId) || isAdmin();
+    }
+    match /avatars/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn() && file == request.auth.uid + '.jpg' && !stopped()
+        && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+    match /live-recordings/{userId}/{file} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && !stopped() && request.resource.size < 200 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+      allow delete: if owns(userId) || isAdmin();
+    }
+  }
+}

@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified; }
+    function uid() { return request.auth.uid; }
+    function path(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'sula62011@gmail.com'; }
+    // صاحب المستند: ownerId في هذا التطبيق، أو authorId في البيانات الأقدم
+    function owner(d) { return d.get('ownerId', d.get('authorId', '')); }
+    function banned() { return exists(path('moderation', uid())) && get(path('moderation', uid())).data.status == 'banned'; }
+    function suspended() {
+      return exists(path('moderation', uid()))
+        && get(path('moderation', uid())).data.status == 'suspended'
+        && get(path('moderation', uid())).data.until > request.time;
+    }
+    function canRead() { return signedIn() && !banned(); }
+    function canWrite() { return signedIn() && !banned() && !suspended(); }
+    function blockedBy(owner) { return exists(path('blocks', owner + '_' + uid())); }
+    function changesOnly(fields) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields); }
+
+    match /moderation/{id} {
+      allow get: if signedIn() && (id == uid() || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && id != uid();
+    }
+
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == uid()
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if request.auth != null && resource.data.uid == uid();
+    }
+
+    // لا يقرأ البريد إلا صاحبه والمشرف. coinsBalance لا يغيره المستخدم
+    match /users/{id} {
+      allow read: if request.auth != null && (id == uid() || isAdmin());
+      allow create: if request.auth != null && id == uid() && request.resource.data.get('coinsBalance', 0) == 0;
+      allow update: if isAdmin() || (request.auth != null && id == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coinsBalance']));
+      allow delete: if isAdmin() || (request.auth != null && id == uid());
+    }
+
+    match /user_statuses/{id} {
+      allow read: if signedIn() && (id == uid() || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // ملفات عامة للبحث (دون البريد)
+    match /profiles/{id} {
+      allow read: if canRead();
+      allow create, update: if canWrite() && id == uid()
+        && request.resource.data.keys().hasOnly(['username', 'usernameLower', 'name', 'avatar'])
+        && request.resource.data.usernameLower == request.resource.data.username.lower()
+        && get(path('usernames', request.resource.data.usernameLower)).data.uid == uid();
+      allow delete: if request.auth != null && id == uid();
+    }
+
+    // المنشورات والمقالات والفيديوهات
+    function contentRead() { return canRead(); }
+    function contentCreate() {
+      return canWrite() && request.resource.data.ownerId == uid() && !('hidden' in request.resource.data);
+    }
+    function contentUpdate(fields) {
+      return (canWrite() && owner(resource.data) == uid() && changesOnly(fields))
+        || (isAdmin() && changesOnly(['hidden']));
+    }
+    function contentDelete() { return signedIn() && (owner(resource.data) == uid() || isAdmin()); }
+
+    // الملف المرفق يجب أن يكون في مجلد صاحب المنشور
+    function validMedia() {
+      let d = request.resource.data;
+      return !('mediaPath' in d)
+        || (d.mediaPath.matches('media/' + uid() + '/[^/]+') && d.mediaType in ['image', 'video']);
+    }
+
+    // تعليقات فرعية (من قواعدك السابقة)
+    match /{parent}/{parentId}/comments/{id} {
+      allow read: if parent in ['posts', 'articles', 'videos'] && canRead();
+      allow create: if parent in ['posts', 'articles', 'videos'] && canWrite() && request.resource.data.authorId == uid();
+      allow update, delete: if parent in ['posts', 'articles', 'videos'] && signedIn() && (owner(resource.data) == uid() || isAdmin());
+    }
+
+    match /posts/{id} {
+      allow read: if contentRead();
+      allow create: if contentCreate() && request.resource.data.text.size() <= 500 && validMedia();
+      allow update: if contentUpdate(['text', 'tags', 'editedAt']) && request.resource.data.text.size() <= 500;
+      allow delete: if contentDelete();
+    }
+    match /articles/{id} {
+      allow read: if contentRead();
+      allow create: if contentCreate() && request.resource.data.content.size() <= 3000;
+      allow update: if contentUpdate(['title', 'content', 'editedAt']);
+      allow delete: if contentDelete();
+    }
+    match /videos/{id} {
+      allow read: if contentRead();
+      allow create: if contentCreate() && request.resource.data.url.matches('https?://.*') && validMedia();
+      allow update: if contentUpdate(['title', 'url', 'editedAt']);
+      allow delete: if contentDelete();
+    }
+
+    match /logs/{id} {
+      allow read: if signedIn() && (owner(resource.data) == uid() || isAdmin());
+      allow create: if canWrite() && owner(request.resource.data) == uid();
+      allow delete: if signedIn() && (owner(resource.data) == uid() || isAdmin());
+    }
+
+    // البث (من قواعدك السابقة) مع منع الموقوفين
+    match /streams/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && owner(request.resource.data) == uid();
+      allow update, delete: if signedIn() && (owner(resource.data) == uid() || isAdmin());
+      match /{sub}/{docId} {
+        allow read: if canRead();
+        allow create, update, delete: if canWrite() || isAdmin();
+      }
+    }
+    match /live/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && owner(request.resource.data) == uid();
+      allow update, delete: if signedIn() && (owner(resource.data) == uid() || isAdmin());
+      match /{sub}/{docId} {
+        allow read: if canRead();
+        allow create, update, delete: if canWrite() || isAdmin();
+      }
+    }
+
+    // التفاعل مع محتوى موجود، ما لم يحظرك صاحبه
+    function validTarget() {
+      let d = request.resource.data;
+      return d.uid == uid()
+        && d.targetKind in ['posts', 'articles', 'videos']
+        && get(path(d.targetKind, d.targetId)).data.ownerId == d.targetOwnerId
+        && !blockedBy(d.targetOwnerId);
+    }
+
+    match /likes/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && validTarget() && id == request.resource.data.targetId + '_' + uid();
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+    match /reposts/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && validTarget() && id == request.resource.data.targetId + '_' + uid();
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+    match /comments/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && validTarget()
+        && !('hidden' in request.resource.data)
+        && request.resource.data.text.size() <= 300;
+      allow update: if (canWrite() && resource.data.uid == uid() && changesOnly(['text', 'editedAt'])
+          && request.resource.data.text.size() <= 300)
+        || (isAdmin() && changesOnly(['hidden']));
+      allow delete: if signedIn() && (resource.data.uid == uid() || resource.data.targetOwnerId == uid() || isAdmin());
+    }
+
+    match /follows/{id} {
+      allow read: if canRead();
+      allow create: if canWrite()
+        && request.resource.data.followerId == uid()
+        && request.resource.data.followedId != uid()
+        && id == uid() + '_' + request.resource.data.followedId
+        && !blockedBy(request.resource.data.followedId);
+      // تلغي متابعتك، أو تزيل من يتابعك
+      allow delete: if signedIn() && (id.split('_')[0] == uid() || id.split('_')[1] == uid());
+    }
+
+    match /blocks/{id} {
+      allow read: if signedIn() && resource.data.blockerId == uid();
+      allow create: if signedIn()
+        && request.resource.data.blockerId == uid()
+        && id == uid() + '_' + request.resource.data.blockedId;
+      allow delete: if signedIn() && id.split('_')[0] == uid();
+    }
+
+    match /reports/{id} {
+      allow create: if canWrite()
+        && request.resource.data.reporterId == uid()
+        && id == request.resource.data.type + '_' + request.resource.data.targetId + '_' + uid();
+      allow read, delete: if isAdmin();
+    }
+  }
+}

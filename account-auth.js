@@ -225,6 +225,7 @@ export function bindAccountAuth({ state, t, byId, showToast, showAuthMessage, re
         if (alias.exists && alias.data()?.uid === user.uid) batch.delete(aliasReference);
       }
       batch.delete(userReference);
+      batch.delete(state.db.collection('profiles').doc(user.uid));
       await batch.commit();
 
       await user.delete();
