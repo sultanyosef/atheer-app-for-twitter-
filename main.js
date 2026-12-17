@@ -449,19 +449,6 @@ async function submitArticle(event) {
   }
 }
 
-async function submitVideo(event) {
-  event.preventDefault();
-  const titleInput = byId('videoTitle');
-  const urlInput = byId('videoUrl');
-  const title = titleInput?.value.trim();
-  const url = urlInput?.value.trim();
-  if (!title || !url || !/^https?:\/\//i.test(url)) return showToast('errors.requiredVideo');
-  if (await createDocument('videos', { title, url }, 'success.video')) {
-    titleInput.value = '';
-    urlInput.value = '';
-  }
-}
-
 async function handleFeedAction(event) {
   const button = event.target.closest('[data-action="delete"]');
   if (!button) return;
@@ -694,7 +681,6 @@ function bindEvents() {
   byId('logoutButton')?.addEventListener('click', () => signOut(state, showToast));
   byId('postForm')?.addEventListener('submit', submitPost);
   byId('articleForm')?.addEventListener('submit', submitArticle);
-  byId('videoForm')?.addEventListener('submit', submitVideo);
   byId('profileForm')?.addEventListener('submit', submitProfile);
   byId('postInput')?.addEventListener('input', updateCounter);
   byId('cameraSelect')?.addEventListener('change', async () => { stopCamera(); await startCamera(); });
@@ -726,3 +712,4 @@ async function boot() {
 }
 
 void boot();
+```[cite: 1]
