@@ -168,17 +168,47 @@
       </section>
 
       <section class="content-section" id="videosSection" data-section="videos">
-        <div class="section-heading"><div><p class="section-kicker" data-i18n="videos.kicker">شاهد وشارك</p><h2 data-i18n="videos.title">مقاطع الفيديو</h2></div></div>
-        <form class="panel-form" id="videoForm" data-requires-auth>
-          <label for="videoTitle" data-i18n="videos.titleLabel">عنوان الفيديو</label>
-          <input id="videoTitle" maxlength="120" placeholder="ما الذي سيشاهده الناس؟" data-i18n-placeholder="videos.titlePlaceholder">
-          <label for="videoUrl" data-i18n="videos.urlLabel">رابط الفيديو</label>
-          <input id="videoUrl" type="url" placeholder="https://..." data-i18n-placeholder="videos.urlPlaceholder">
-          <button class="primary-button align-start" type="submit" data-i18n="actions.publishVideo">إضافة الفيديو</button>
-        </form>
-        <div class="feed" id="videosFeed"></div>
-        <div class="empty-state" id="videosEmpty" hidden><div class="empty-icon" aria-hidden="true">▷</div><h3 data-i18n="videos.emptyTitle">لا توجد فيديوهات</h3><p data-i18n="videos.emptyText">أضف رابطاً لمقطع يستحق المشاهدة.</p></div>
-      </section>
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker" data-i18n="videos.kicker">شاهد وشارك</p>
+      <h2 data-i18n="videos.title">مقاطع الفيديو</h2>
+    </div>
+  </div>
+
+  <form class="panel-form" id="videoForm" data-requires-auth>
+    <label for="videoTitle" data-i18n="videos.titleLabel">عنوان الفيديو</label>
+    <input
+      id="videoTitle"
+      maxlength="120"
+      placeholder="ما الذي سيشاهده الناس؟"
+      data-i18n-placeholder="videos.titlePlaceholder"
+      required
+    >
+
+    <label for="videoFile" data-i18n="videos.fileLabel">اختر ملف فيديو أو صوّر بالكاميرا</label>
+    <input
+      id="videoFile"
+      type="file"
+      accept="video/*"
+      capture="environment"
+      required
+    >
+
+    <p id="videoUploadStatus" class="form-hint" hidden></p>
+
+    <button class="primary-button align-start" id="videoSubmitBtn" type="submit" data-i18n="actions.publishVideo">
+      إضافة الفيديو
+    </button>
+  </form>
+
+  <div class="feed" id="videosFeed"></div>
+
+  <div class="empty-state" id="videosEmpty" hidden>
+    <div class="empty-icon" aria-hidden="true">▷</div>
+    <h3 data-i18n="videos.emptyTitle">لا توجد فيديوهات</h3>
+    <p data-i18n="videos.emptyText">صوّر مقطعاً أو اختر ملف فيديو من جهازك لمشاركته.</p>
+  </div>
+</section>
 
       <section class="content-section" id="liveSection" data-section="live">
         <div class="section-heading"><div><p class="section-kicker" data-i18n="live.kicker">حضورك الآن</p><h2 data-i18n="live.title">استوديو البث</h2></div></div>
