@@ -1,4 +1,5 @@
 import { createSocial } from './social.js';
+import { createMedia, extractTags } from './media.js';
 import { bindAccountAuth } from './account-auth.js';
 import { authErrorKey, initializeFirebase, keepAuthSession, signOut } from './firebase-auth.js';
 import { bindEmailAuth, showView, usedPassword } from './auth.js';
@@ -76,6 +77,9 @@ const t = (key, values) => {
 
 const byId = (id) => document.getElementById(id);
 let social;
+let media;
+let postsFilter = null;
+let postsUnsubscribe = null;
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 function showToast(key, values) {
@@ -124,6 +128,8 @@ function updateAuthGates() {
 }
 
 function stopSubscriptions() {
+  postsUnsubscribe?.();
+  postsUnsubscribe = null;
   state.unsubscribers.forEach((unsubscribe) => {
     try { unsubscribe(); } catch { /* A closed listener needs no recovery. */ }
   });
@@ -315,9 +321,31 @@ function listenToCollection(kind, queryBuilder = (collection) => collection.orde
   state.unsubscribers.push(unsubscribe);
 }
 
+// المنشورات: الأحدث، أو نتائج هاشتاق أو مستخدم
+function listenToPosts() {
+  postsUnsubscribe?.();
+  const posts = state.db.collection('posts');
+  const query = postsFilter
+    ? posts.where(postsFilter.field, postsFilter.op, postsFilter.value).limit(100)
+    : posts.orderBy('createdAt', 'desc').limit(50);
+  postsUnsubscribe = query.onSnapshot((snapshot) => {
+    state.posts = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    renderAll();
+  }, (error) => {
+    console.error('Could not load posts:', error);
+    showToast('errors.load');
+  });
+}
+
+function setPostsFilter(filter) {
+  postsFilter = filter;
+  if (state.user) listenToPosts();
+}
+
 function subscribeToData() {
   stopSubscriptions();
-  listenToCollection('posts');
+  listenToPosts();
   listenToCollection('articles');
   listenToCollection('videos');
   listenToCollection('logs', (collection) => collection.where('ownerId', '==', state.user.uid).limit(100));
@@ -347,14 +375,17 @@ async function loadProfile(user) {
   }
 }
 
+// هل أكمل المستخدم اسم المستخدم وكلمة المرور؟
 function hasCompletedAccount(user) {
   const hasPassword = user.providerData.some((p) => p.providerId === 'password');
   return Boolean(state.profile?.passwordSet || (state.profile?.username && hasPassword));
 }
 
 function closeWorkspace(view) {
+  postsFilter = null;
+  media.stop();
   social.stop();
-  switchTab('posts');
+  switchTab('posts'); // ليبدأ الدخول التالي من الصفحة الرئيسية
   stopSubscriptions();
   stopCamera();
   state.user = null;
@@ -380,10 +411,12 @@ async function handleAuthState(user) {
       : `أرسلنا رابط التوثيق إلى ${user.email}. تفقد الرسائل غير المرغوبة.`);
     return;
   }
+  // تحديث الرمز حتى ترى قواعد Firestore أن البريد موثق
   try { await user.getIdToken(true); } catch (error) { console.warn('Could not refresh token:', error); }
   state.user = user;
   await loadProfile(user);
   if (state.user?.uid !== user.uid) return;
+  // من دخل بكلمة مروره لا يُطلب منه إنشاؤها من جديد
   if (usedPassword() && !state.profile?.passwordSet) {
     state.profile = { ...state.profile, passwordSet: true };
     try {
@@ -401,7 +434,7 @@ async function handleAuthState(user) {
   enterApplication();
 }
 
-function enterApplication() { if (!state.user) return; setWorkspaceAccess(true); updateAuthGates(); subscribeToData(); social.start(); renderProfile(); renderAll(); }
+function enterApplication() { if (!state.user) return; setWorkspaceAccess(true); updateAuthGates(); subscribeToData(); social.start(); media.start(); renderProfile(); renderAll(); }
 
 async function createDocument(kind, data, successKey) {
   if (!requireAuthentication() || !social.canWrite()) return false;
@@ -425,11 +458,25 @@ async function createDocument(kind, data, successKey) {
 async function submitPost(event) {
   event.preventDefault();
   const input = byId('postInput');
-  const text = input?.value.trim();
-  if (!text) return showToast('errors.requiredPost');
-  if (await createDocument('posts', { text }, 'success.post')) {
-    input.value = '';
-    updateCounter();
+  const text = input?.value.trim() || '';
+  const file = media.takePostFile();
+  if (!text && !file) return showToast('errors.requiredPost');
+  if (!social.canWrite()) return;
+  const button = event.target.querySelector('[type="submit"]');
+  if (button) button.disabled = true;
+  try {
+    const attachment = file ? await media.upload(file) : {};
+    if (await createDocument('posts', { text, tags: extractTags(text), ...attachment }, 'success.post')) {
+      input.value = '';
+      media.clearPostFile();
+      updateCounter();
+    } else {
+      await media.removeFile(attachment.mediaPath);
+    }
+  } catch (error) {
+    media.report(error);
+  } finally {
+    if (button) button.disabled = false;
   }
 }
 
@@ -458,6 +505,7 @@ async function handleFeedAction(event) {
   if (!window.confirm(window.miniappI18n?.lang === 'en' ? 'Delete?' : 'حذف نهائي؟')) return;
   try {
     await state.db.collection(kind).doc(id).delete();
+    await media.removeFile(item.mediaPath);
     showToast('success.deleted');
   } catch (error) {
     console.error(`Could not delete ${kind}:`, error);
@@ -520,6 +568,7 @@ async function submitProfile(event) {
     state.profile = { ...state.profile, ...nextProfile };
     renderProfile();
     renderAll();
+    social.publishProfile();
     showToast('success.profile');
   } catch (error) {
     console.error('Could not save profile:', error);
@@ -653,6 +702,7 @@ function switchTab(tab) {
   if (tab === 'profile') renderProfile();
 }
 
+// إعادة رسم النصوص عند تغيير اللغة
 function refreshLanguage() {
   const toggle = byId('liveToggle');
   const status = byId('liveStatus');
@@ -664,12 +714,14 @@ function refreshLanguage() {
 
 function bindEvents() {
   social = createSocial({
-    state, byId, showToast, switchTab, renderAll,
+    state, byId, switchTab, renderAll,
+    onTag: (tag) => media.openTag(tag),
     onBanned: async () => {
       await signOut(state, showToast);
       window.alert(window.miniappI18n?.lang === 'en' ? 'Your account is banned.' : 'تم حظر حسابك.');
     }
   });
+  media = createMedia({ state, byId, social, createDocument, setPostsFilter, switchTab, stopCamera });
   window.addEventListener('langchange', refreshLanguage);
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
@@ -708,5 +760,6 @@ async function boot() {
 }
 
 void boot();
-[cite: 1, 4]
-}
+```[cite: 3]
+
+انسخ الكود إلى `main.js` واحفظ الملف، ثم أعد تحميل الصفحة بقوة (`Ctrl + F5` أو `Cmd + Shift + R`) وتأكد من عمل الأزرار.
