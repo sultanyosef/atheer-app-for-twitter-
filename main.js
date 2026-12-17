@@ -761,5 +761,3 @@ async function boot() {
 
 void boot();
 ```[cite: 3]
-
-انسخ الكود إلى `main.js` واحفظ الملف، ثم أعد تحميل الصفحة بقوة (`Ctrl + F5` أو `Cmd + Shift + R`) وتأكد من عمل الأزرار.
