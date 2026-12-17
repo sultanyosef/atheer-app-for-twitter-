@@ -204,6 +204,7 @@
           <p class="auth-status" id="googleAuthStatus" role="status"></p>
           <button class="secondary-button" id="logoutButton" type="button">تسجيل الخروج</button>
         </div>
+
         <div class="profile-card account-security-card">
           <div class="account-heading">
             <div><p class="section-kicker" data-i18n="account.kicker">دخولك الخاص</p><h3>إدارة الحساب</h3></div>
@@ -213,6 +214,43 @@
             <button class="secondary-button" id="deleteAccountButton" type="button" data-i18n="account.delete">حذف الحساب نهائياً</button>
           </div>
         </div>
+
+        <!-- قسم المستخدمين المحظورين -->
+        <div class="profile-card" id="blockedUsersCard" style="margin-top:16px;">
+          <div class="account-heading">
+            <div>
+              <p class="section-kicker">الأمان والخصوصية</p>
+              <h3>المستخدمون المحظورون</h3>
+            </div>
+          </div>
+          <div id="blockedUsersList" style="display:grid;gap:8px;margin-top:10px;">
+            <p class="helper-text">لا يوجد مستخدمون محظورون حالياً.</p>
+          </div>
+        </div>
+
+        <!-- لوحة الإدارة (تظهر للمدير فقط) -->
+        <div class="profile-card" id="adminPanel" hidden style="margin-top:16px;border:1px solid rgba(245,158,11,0.45);">
+          <div class="account-heading">
+            <div>
+              <p class="section-kicker" style="color:#fbbf24;">صلاحيات المدير</p>
+              <h3>لوحة إدارة أثير</h3>
+            </div>
+          </div>
+          <div style="display:grid;gap:12px;margin-top:12px;">
+            <h4 style="margin:0;">إدارة الحسابات (حظر / تعليق / تفعيل)</h4>
+            <input id="adminTargetUid" type="text" placeholder="معرّف المستخدم (UID)" style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="secondary-button" id="adminSuspendBtn">تعليق الحساب مؤقتاً</button>
+              <button type="button" class="danger-button" id="adminBanBtn">حظر الحساب نهائياً</button>
+              <button type="button" class="primary-button" id="adminActivateBtn">إعادة تفعيل الحساب</button>
+            </div>
+            <h4 style="margin:12px 0 0;">البلاغات الواردة</h4>
+            <div id="adminReportsList" style="display:grid;gap:8px;">
+              <p class="helper-text">جاري تحميل البلاغات...</p>
+            </div>
+          </div>
+        </div>
+
         <form class="panel-form" id="profileForm">
           <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
           <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
@@ -221,6 +259,26 @@
           <label for="avatarInput" class="upload-label" data-i18n="profile.avatarLabel">الصورة الشخصية</label><input id="avatarInput" type="file" accept="image/*"><button class="primary-button align-start" type="submit" data-i18n="actions.save">حفظ التعديلات</button>
         </form>
       </section>
+
+      <!-- نافذة الإبلاغ عن محتوى مخالف -->
+      <dialog id="reportDialog" style="border:1px solid rgba(255,255,255,0.15);border-radius:16px;background:#0b1c28;color:#fff;padding:20px;max-width:400px;width:90%;">
+        <form id="reportForm" method="dialog" style="display:grid;gap:12px;">
+          <h3 style="margin:0;">الإبلاغ عن محتوى مخالف</h3>
+          <p style="margin:0;font-size:14px;opacity:0.85;">اختر سبب الإبلاغ ليتم مراجعته واتخاذ اللازم:</p>
+          <select id="reportReason" required style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
+            <option value="spam">محتوى مزعج أو احتيالي</option>
+            <option value="harassment">تنمر أو تحرش أو خطاب كراهية</option>
+            <option value="inappropriate">صور أو فيديو غير لائق</option>
+            <option value="violence">عنف أو محتوى خطير</option>
+            <option value="other">سبب آخر</option>
+          </select>
+          <textarea id="reportDetails" rows="3" maxlength="300" placeholder="تفاصيل إضافية (اختياري)..." style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-family:inherit;"></textarea>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button type="button" id="cancelReportBtn" class="secondary-button">إلغاء</button>
+            <button type="submit" class="danger-button">إرسال البلاغ</button>
+          </div>
+        </form>
+      </dialog>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
@@ -230,5 +288,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script src="i18n.js"></script>
   <script type="module" src="main.js"></script>
+  <script src="moderation.js"></script>
 </body>
 </html>
