@@ -215,68 +215,6 @@
           </div>
         </div>
 
-        <!-- المستخدمون المحظورون من قِبل المستخدم -->
-        <div class="profile-card" id="blockedUsersCard" style="margin-top:16px;">
-          <div class="account-heading">
-            <div>
-              <p class="section-kicker">الأمان والخصوصية</p>
-              <h3>المستخدمون المحظورون</h3>
-            </div>
-          </div>
-          <div id="blockedUsersList" style="display:grid;gap:8px;margin-top:10px;">
-            <p class="helper-text">لا يوجد مستخدمون محظورون حالياً.</p>
-          </div>
-        </div>
-
-        <!-- قسم الإدارة المخفي (يقتصر على: حظر/تعليق الحساب، حظر تغريدة، حظر تعليق) -->
-        <div class="profile-card" id="adminPanel" hidden style="margin-top:16px;border:1px solid rgba(245,158,11,0.45);">
-          <div class="account-heading">
-            <div>
-              <p class="section-kicker" style="color:#fbbf24;">قسم الإدارة</p>
-              <h3>إدارة الحظر والتعليق</h3>
-            </div>
-          </div>
-
-          <div style="display:grid;gap:14px;margin-top:12px;">
-            <!-- 1. حظر أو تعليق الحساب -->
-            <div style="display:grid;gap:8px;">
-              <h4 style="margin:0;">1. حظر أو تعليق حساب</h4>
-              <input id="adminTargetUid" type="text" placeholder="معرّف الحساب (UID)" style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="secondary-button" id="adminSuspendBtn">تعليق الحساب</button>
-                <button type="button" class="danger-button" id="adminBanBtn">حظر الحساب</button>
-                <button type="button" class="primary-button" id="adminActivateBtn">إلغاء الحظر / التعليق</button>
-              </div>
-            </div>
-
-            <!-- 2. حظر تغريدة / منشور -->
-            <div style="display:grid;gap:8px;">
-              <h4 style="margin:0;">2. حظر تغريدة أو منشور</h4>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="adminBlockPostId" type="text" placeholder="معرّف التغريدة أو المنشور" style="flex:1;min-width:180px;padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-                <button type="button" class="danger-button" id="adminBlockPostBtn">حظر التغريدة</button>
-              </div>
-            </div>
-
-            <!-- 3. حظر تعليق -->
-            <div style="display:grid;gap:8px;">
-              <h4 style="margin:0;">3. حظر تعليق</h4>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="adminBlockCommentId" type="text" placeholder="معرّف التعليق" style="flex:1;min-width:180px;padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-                <button type="button" class="danger-button" id="adminBlockCommentBtn">حظر التعليق</button>
-              </div>
-            </div>
-
-            <!-- البلاغات الواردة -->
-            <div style="display:grid;gap:8px;margin-top:6px;">
-              <h4 style="margin:0;">البلاغات الواردة</h4>
-              <div id="adminReportsList" style="display:grid;gap:8px;">
-                <p class="helper-text">جاري تحميل البلاغات...</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <form class="panel-form" id="profileForm">
           <h3 data-i18n="profile.editTitle">حدّث بياناتك</h3>
           <label for="profileNameInput" data-i18n="profile.nameLabel">اسم العرض</label><input id="profileNameInput" maxlength="50" data-i18n-placeholder="profile.namePlaceholder">
@@ -286,25 +224,6 @@
         </form>
       </section>
 
-      <!-- نافذة الإبلاغ -->
-      <dialog id="reportDialog" style="border:1px solid rgba(255,255,255,0.15);border-radius:16px;background:#0b1c28;color:#fff;padding:20px;max-width:400px;width:90%;">
-        <form id="reportForm" method="dialog" style="display:grid;gap:12px;">
-          <h3 style="margin:0;">إبلاغ</h3>
-          <p style="margin:0;font-size:14px;opacity:0.85;">اختر سبب الإبلاغ ليتم إرساله إلى الإدارة وبريدك الإلكتروني:</p>
-          <select id="reportReason" required style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-            <option value="spam">محتوى مزعج أو احتيالي</option>
-            <option value="harassment">تنمر أو تحرش أو إساءة</option>
-            <option value="inappropriate">محتوى غير لائق</option>
-            <option value="violence">عنف أو محتوى خطير</option>
-            <option value="other">سبب آخر</option>
-          </select>
-          <textarea id="reportDetails" rows="3" maxlength="300" placeholder="تفاصيل إضافية (اختياري)..." style="padding:10px;border-radius:10px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-family:inherit;"></textarea>
-          <div style="display:flex;gap:10px;justify-content:flex-end;">
-            <button type="button" id="cancelReportBtn" class="secondary-button">إلغاء</button>
-            <button type="submit" class="danger-button">إرسال البلاغ</button>
-          </div>
-        </form>
-      </dialog>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
@@ -314,6 +233,5 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script src="i18n.js"></script>
   <script type="module" src="main.js"></script>
-  <script src="moderation.js"></script>
 </body>
 </html>
