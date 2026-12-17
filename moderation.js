@@ -40,6 +40,25 @@
     }
   }
 
+  // التحقق هل هذا المنشور يخص المستخدم الحالي (نفسه)
+  function isOwnContent(card, authorId, authorName) {
+    const user = auth()?.currentUser;
+    if (!user) return false;
+
+    if (authorId && authorId === user.uid) return true;
+    if (card.dataset.authorId && card.dataset.authorId === user.uid) return true;
+    if (card.dataset.uid && card.dataset.uid === user.uid) return true;
+
+    // مقارنة اسم العرض أو البريد احتياطاً إذا لم يضع main.js السمة data-author-id
+    const myName = (document.getElementById('profileName')?.textContent || '').trim();
+    const myEmailPrefix = user.email ? user.email.split('@')[0] : '';
+    if (authorName && myName && authorName === myName) return true;
+    if (authorName && user.displayName && authorName === user.displayName) return true;
+    if (authorName && myEmailPrefix && authorName.toLowerCase() === myEmailPrefix.toLowerCase()) return true;
+
+    return false;
+  }
+
   // --- المستخدمون المحظورون من قِبل المستخدم ---
   function renderBlockedUsersList() {
     const container = document.getElementById('blockedUsersList');
@@ -77,20 +96,23 @@
   }
 
   function blockUserByUser(userId, userName) {
-    if (!userId) return;
+    const me = auth()?.currentUser;
+    if (!userId || (me && userId === me.uid)) {
+      return toast('لا يمكنك حظر نفسك.');
+    }
+
     const list = getStore(BLOCKED_USERS_KEY);
     if (!list.some((u) => u.id === userId)) {
       list.push({ id: userId, name: userName || userId, blockedAt: Date.now() });
       setStore(BLOCKED_USERS_KEY, list);
     }
 
-    const uid = auth()?.currentUser?.uid;
-    if (db() && uid) {
+    if (db() && me?.uid) {
       db()
         .collection('blocks')
-        .doc(`${uid}_${userId}`)
+        .doc(`${me.uid}_${userId}`)
         .set({
-          blockerId: uid,
+          blockerId: me.uid,
           blockedId: userId,
           blockedName: userName || userId,
           createdAt: new Date().toISOString()
@@ -103,7 +125,7 @@
     toast('تم حظر المستخدم وإخفاء محتواه.');
   }
 
-  // --- إجراءات المستخدم: متابعة، إعجاب (لايك)، رتويت، إبلاغ، حظر ---
+  // --- شريط التفاعل بنظام تويتر ---
   function attachUserBar(card, index, feedType) {
     const itemId = card.dataset.id || `${feedType}_${index}`;
     const authorId =
@@ -120,14 +142,19 @@
       return;
     }
 
-    // إخفاء محتوى المستخدم إذا حظره المستخدم الحالي
-    if (getStore(BLOCKED_USERS_KEY).some((u) => u.id === authorId)) {
+    // إخفاء محتوى المستخدم إذا حظره المستخدم الحالي (وليس نفسه)
+    const isSelf = isOwnContent(card, authorId, authorName);
+    if (!isSelf && getStore(BLOCKED_USERS_KEY).some((u) => u.id === authorId)) {
       card.style.display = 'none';
       return;
     }
 
     card.style.display = '';
-    if (card.querySelector('.user-social-bar')) return;
+
+    // إزالة الشريط القديم لإعادة بنائه بدقة إذا تغيرت حالة تسجيل الدخول
+    const oldBar = card.querySelector('.user-social-bar');
+    if (oldBar && oldBar.dataset.isSelf === String(isSelf)) return;
+    if (oldBar) oldBar.remove();
 
     const isLiked = getStore(LIKES_KEY).includes(itemId);
     const isRetweeted = getStore(RETWEETS_KEY).includes(itemId);
@@ -135,38 +162,11 @@
 
     const bar = document.createElement('div');
     bar.className = 'user-social-bar';
+    bar.dataset.isSelf = String(isSelf);
     bar.style.cssText =
       'display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;';
 
-    // 1. متابعة
-    const followBtn = document.createElement('button');
-    followBtn.type = 'button';
-    followBtn.className = 'text-button';
-    followBtn.textContent = isFollowing ? '✅ متابَع' : '➕ متابعة';
-    followBtn.addEventListener('click', () => {
-      let arr = getStore(FOLLOWS_KEY);
-      const uid = auth()?.currentUser?.uid;
-      if (arr.includes(authorId)) {
-        arr = arr.filter((x) => x !== authorId);
-        followBtn.textContent = '➕ متابعة';
-        toast('تم إلغاء المتابعة.');
-        if (db() && uid) db().collection('follows').doc(`${uid}_${authorId}`).delete().catch(() => {});
-      } else {
-        arr.push(authorId);
-        followBtn.textContent = '✅ متابَع';
-        toast(`أصبحت تتابع ${authorName}`);
-        if (db() && uid) {
-          db()
-            .collection('follows')
-            .doc(`${uid}_${authorId}`)
-            .set({ followerId: uid, targetId: authorId, createdAt: new Date().toISOString() })
-            .catch(() => {});
-        }
-      }
-      setStore(FOLLOWS_KEY, arr);
-    });
-
-    // 2. إعجاب (لايك)
+    // 1. إعجاب (لايك) — متاح للجميع
     const likeBtn = document.createElement('button');
     likeBtn.type = 'button';
     likeBtn.className = 'text-button';
@@ -192,7 +192,7 @@
       setStore(LIKES_KEY, arr);
     });
 
-    // 3. رتويت
+    // 2. رتويت — متاح للجميع
     const retweetBtn = document.createElement('button');
     retweetBtn.type = 'button';
     retweetBtn.className = 'text-button';
@@ -220,37 +220,71 @@
       setStore(RETWEETS_KEY, arr);
     });
 
-    // 4. إبلاغ
-    const reportBtn = document.createElement('button');
-    reportBtn.type = 'button';
-    reportBtn.className = 'text-button';
-    reportBtn.textContent = '🚩 إبلاغ';
-    reportBtn.addEventListener('click', () => {
-      currentReportTarget = {
-        itemId,
-        feedType,
-        authorId,
-        authorName,
-        preview: (card.textContent || '').slice(0, 140)
-      };
-      window.__atheerReportTarget = currentReportTarget;
-      const dialog = document.getElementById('reportDialog');
-      if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
-    });
+    bar.append(likeBtn, retweetBtn);
 
-    // 5. حظر المستخدم
-    const blockBtn = document.createElement('button');
-    blockBtn.type = 'button';
-    blockBtn.className = 'text-button';
-    blockBtn.style.color = '#ff8b8b';
-    blockBtn.textContent = '🚫 حظر';
-    blockBtn.addEventListener('click', () => {
-      if (confirm(`هل تريد حظر "${authorName}" وإخفاء محتواه؟`)) {
-        blockUserByUser(authorId, authorName);
-      }
-    });
+    // إذا كان المنشور يخص المستخدم نفسه: لا تظهر متابعة ولا إبلاغ ولا حظر (نظام تويتر)
+    if (!isSelf) {
+      // 3. متابعة
+      const followBtn = document.createElement('button');
+      followBtn.type = 'button';
+      followBtn.className = 'text-button';
+      followBtn.textContent = isFollowing ? '✅ متابَع' : '➕ متابعة';
+      followBtn.addEventListener('click', () => {
+        let arr = getStore(FOLLOWS_KEY);
+        const uid = auth()?.currentUser?.uid;
+        if (arr.includes(authorId)) {
+          arr = arr.filter((x) => x !== authorId);
+          followBtn.textContent = '➕ متابعة';
+          toast('تم إلغاء المتابعة.');
+          if (db() && uid) db().collection('follows').doc(`${uid}_${authorId}`).delete().catch(() => {});
+        } else {
+          arr.push(authorId);
+          followBtn.textContent = '✅ متابَع';
+          toast(`أصبحت تتابع ${authorName}`);
+          if (db() && uid) {
+            db()
+              .collection('follows')
+              .doc(`${uid}_${authorId}`)
+              .set({ followerId: uid, targetId: authorId, createdAt: new Date().toISOString() })
+              .catch(() => {});
+          }
+        }
+        setStore(FOLLOWS_KEY, arr);
+      });
 
-    bar.append(followBtn, likeBtn, retweetBtn, reportBtn, blockBtn);
+      // 4. إبلاغ
+      const reportBtn = document.createElement('button');
+      reportBtn.type = 'button';
+      reportBtn.className = 'text-button';
+      reportBtn.textContent = '🚩 إبلاغ';
+      reportBtn.addEventListener('click', () => {
+        currentReportTarget = {
+          itemId,
+          feedType,
+          authorId,
+          authorName,
+          preview: (card.textContent || '').slice(0, 140)
+        };
+        window.__atheerReportTarget = currentReportTarget;
+        const dialog = document.getElementById('reportDialog');
+        if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+      });
+
+      // 5. حظر المستخدم
+      const blockBtn = document.createElement('button');
+      blockBtn.type = 'button';
+      blockBtn.className = 'text-button';
+      blockBtn.style.color = '#ff8b8b';
+      blockBtn.textContent = '🚫 حظر';
+      blockBtn.addEventListener('click', () => {
+        if (confirm(`هل تريد حظر "${authorName}" وإخفاء محتواه؟`)) {
+          blockUserByUser(authorId, authorName);
+        }
+      });
+
+      bar.append(followBtn, reportBtn, blockBtn);
+    }
+
     card.appendChild(bar);
   }
 
@@ -277,7 +311,7 @@
     applyBlockedComments();
   }
 
-  // --- إرسال البلاغ إلى الإدارة (Firestore) والبريد الإلكتروني ---
+  // --- إرسال البلاغ إلى الإدارة والبريد الإلكتروني ---
   function initReportModal() {
     const cancelBtn = document.getElementById('cancelReportBtn');
     const dialog = document.getElementById('reportDialog');
@@ -291,9 +325,13 @@
       const target = window.__atheerReportTarget || currentReportTarget;
       if (!target) return;
 
+      const reporter = auth()?.currentUser;
+      if (reporter && target.authorId === reporter.uid) {
+        return toast('لا يمكنك الإبلاغ عن نفسك.');
+      }
+
       const reason = document.getElementById('reportReason')?.value || 'other';
       const details = document.getElementById('reportDetails')?.value.trim() || '';
-      const reporter = auth()?.currentUser;
 
       const reportPayload = {
         ...target,
@@ -340,7 +378,7 @@
     });
   }
 
-  // --- دوال قسم الإدارة المخفي (حظر/تعليق حساب + حظر تغريدة + حظر تعليق) ---
+  // --- دوال قسم الإدارة المخفي ---
   async function setAccountStatus(status) {
     const target = document.getElementById('adminTargetUid')?.value.trim();
     if (!target) return toast('أدخل معرّف الحساب (UID) أولاً.');
@@ -453,6 +491,8 @@
   function initAuthAndAdmin() {
     if (!auth()) return;
     auth().onAuthStateChanged(async (user) => {
+      applyAllFeeds(); // إعادة تحديث الأزرار بمجرد معرفة المستخدم الحالي
+
       if (!user) return;
 
       if (db()) {
