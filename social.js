@@ -1,15 +1,10 @@
 // أثير — المتابعة والإعجاب وإعادة النشر والتعليقات والحظر والإبلاغ والإدارة
-import { extractTags } from './media.js';
-
-// مفتاح Web3Forms نفسه المستخدم في صفحة اتصل بنا
-const REPORT_KEY = 'b469a45c-552c-47b5-9e05-c8deb8ff3dbd';
 const KINDS = ['posts', 'articles', 'videos'];
 const L = (ar, en) => (window.miniappI18n?.lang === 'en' ? en : ar);
 const stamp = () => window.firebase.firestore.FieldValue.serverTimestamp();
 const millis = (v) => v?.toMillis?.() ?? (v?.seconds ? v.seconds * 1000 : Number(v) || 0);
 
-export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTag }) {
-  const mediaNodes = new Map();
+export function createSocial({ state, byId, showToast, switchTab, renderAll, onBanned }) {
   let data;
   let unsubscribers = [];
   let targetUnsubscribers = [];
@@ -64,7 +59,6 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
   function start() {
     stop();
     const uid = me();
-    publishProfile();
     listen(unsubscribers, col('follows').where('followerId', '==', uid), (s) => { data.following = new Set(docs(s).map((f) => f.followedId)); });
     listen(unsubscribers, col('follows').where('followedId', '==', uid), (s) => { data.followers = s.docs.length; });
     listen(unsubscribers, col('blocks').where('blockerId', '==', uid), (s) => { data.blocked = new Map(docs(s).map((b) => [b.blockedId, b.blockedName])); });
@@ -73,35 +67,17 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
       if (banned()) onBanned();
       else refresh();
     }, (error) => console.error(error)));
-    // المشرف وحده تسمح له القواعد بقراءة البلاغات
-    col('reports').limit(1).get().then(() => {
-      if (me() !== uid) return;
+    col('admins').doc(uid).get().then((doc) => {
+      if (!doc.exists || me() !== uid) return;
       data.admin = true;
       buildAdmin();
       listen(unsubscribers, col('reports').orderBy('createdAt', 'desc').limit(100), (s) => { data.reports = docs(s); });
       listen(unsubscribers, col('moderation'), (s) => { data.moderated = docs(s); });
       refresh();
-    }).catch((error) => { if (error.code !== 'permission-denied') console.warn('Admin check failed:', error); });
-  }
-
-  // ملف عام للبحث: الاسم واسم المستخدم فقط، دون البريد
-  function publishProfile() {
-    const { username, name, avatar } = state.profile || {};
-    if (!me() || !username) return;
-    col('profiles').doc(me()).set({ username, usernameLower: username.toLocaleLowerCase('ar'), name: name || username, avatar: avatar || '' })
-      .catch((error) => console.warn('Could not publish profile:', error));
-  }
-
-  // حذف المحتوى مع ملفه المرفوع
-  async function removeContent(kind, id) {
-    const ref = col(kind).doc(id);
-    const path = (await ref.get()).data()?.mediaPath;
-    await ref.delete();
-    if (path) await state.storage.ref().child(path).delete().catch((e) => console.warn(e));
+    }).catch((error) => console.warn('Admin check failed:', error));
   }
 
   function stop() {
-    mediaNodes.clear();
     [...unsubscribers, ...targetUnsubscribers].forEach((u) => u());
     unsubscribers = [];
     targetUnsubscribers = [];
@@ -186,7 +162,7 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
   function follow(userId) {
     if (!canWrite()) return;
     const ref = col('follows').doc(`${me()}_${userId}`);
-    return run(() => (data.following.has(userId) ? ref.delete() : ref.set({ followerId: me(), followedId: userId, createdAt: stamp() })));
+    run(() => (data.following.has(userId) ? ref.delete() : ref.set({ followerId: me(), followedId: userId, createdAt: stamp() })));
   }
 
   function block(userId, name) {
@@ -203,27 +179,11 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
     if (!reason) return;
     col('reports').doc(`${type}_${targetId}_${me()}`)
       .set({ type, targetId, targetOwnerId, text: String(text || '').slice(0, 300), reason: reason.slice(0, 300), reporterId: me(), createdAt: stamp() })
-      .then(() => {
-        notify(L('وصل بلاغك.', 'Report sent.'));
-        emailReport(type, targetId, reason, text);
-      })
+      .then(() => notify(L('وصل بلاغك.', 'Report sent.')))
       .catch((error) => {
         console.error(error);
         notify(error.code === 'permission-denied' ? L('سبق أن أبلغت عنه، أو غير مسموح.', 'Already reported or not allowed.') : L('تعذر الإبلاغ.', 'Could not report.'));
       });
-  }
-
-  // تنبيه المشرف بالبريد. فشله لا يلغي البلاغ المحفوظ في قاعدة البيانات
-  function emailReport(type, targetId, reason, text) {
-    fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: REPORT_KEY,
-        subject: 'بلاغ جديد في أثير',
-        message: `النوع: ${type}\nالمعرّف: ${targetId}\nالسبب: ${reason}\nالمحتوى: ${String(text || '').slice(0, 300)}`
-      })
-    }).catch((error) => console.warn('Report email failed:', error));
   }
 
   // ---------- الإدارة ----------
@@ -259,7 +219,7 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
       const key = `edit_${item.id}_${field}`;
       const input = document.createElement(field === 'text' || field === 'content' ? 'textarea' : 'input');
       input.maxLength = max;
-      input.required = !(field === 'text' && item.mediaUrl);
+      input.required = true;
       input.name = field;
       input.dataset.draft = key;
       input.value = data.drafts.get(key) ?? item[field] ?? '';
@@ -278,8 +238,7 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
       event.preventDefault();
       if (!canWrite()) return;
       const changes = Object.fromEntries(FIELDS[kind].map(([field]) => [field, form.elements[field].value.trim()]));
-      if (Object.entries(changes).some(([field, v]) => !v && !(field === 'text' && item.mediaUrl))) return;
-      if (kind === 'posts') changes.tags = extractTags(changes.text);
+      if (Object.values(changes).some((v) => !v)) return;
       if (changes.url && !/^https?:\/\//i.test(changes.url)) return notify(L('الرابط غير صحيح.', 'Invalid link.'));
       run(async () => {
         await col(kind).doc(item.id).update({ ...changes, editedAt: stamp() });
@@ -342,36 +301,8 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
     return box;
   }
 
-  // الهاشتاقات قابلة للضغط
-  function linkTags(node, text) {
-    node.replaceChildren(...String(text || '').split(/(#[\p{L}\p{M}\p{N}_]+)/u).map((part) => {
-      if (!/^#[\p{L}\p{M}\p{N}_]+$/u.test(part)) return document.createTextNode(part);
-      const tag = button(part, () => onTag(part.slice(1).toLocaleLowerCase('ar')));
-      tag.className = 'hashtag';
-      return tag;
-    }));
-  }
-
-  // نعيد استخدام العنصر نفسه حتى لا يتوقف الفيديو عند تحديث الصفحة
-  function showMedia(content, item) {
-    if (!item.mediaUrl || !/^https?:\/\//i.test(item.mediaUrl)) return;
-    let node = mediaNodes.get(item.id);
-    if (!node) {
-      node = document.createElement(item.mediaType === 'video' ? 'video' : 'img');
-      node.className = 'card-media';
-      node.src = item.mediaUrl;
-      if (item.mediaType === 'video') { node.controls = true; node.playsInline = true; node.preload = 'metadata'; }
-      else node.alt = item.text || '';
-      mediaNodes.set(item.id, node);
-    }
-    content.querySelector('.video-link')?.remove();
-    content.append(node);
-  }
-
   // يضاف أسفل كل منشور ومقال وفيديو
   function decorate(content, item, kind) {
-    content.querySelectorAll('.card-text, .card-title').forEach((node) => linkTags(node, node.textContent));
-    showMedia(content, item);
     if (!me()) return;
     const mine = item.ownerId === me();
     if (item.hidden) content.append(element('p', 'social-note', L('مخفي من الإدارة', 'Hidden by admin')));
@@ -401,7 +332,7 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
         button(L('حظر', 'Block'), () => block(item.ownerId, name)));
       if (data.admin) {
         bar.append(...adminButtons(kind, item, name), button(L('حذف', 'Delete'), () => {
-          if (window.confirm(L('حذف نهائي؟', 'Delete permanently?'))) run(() => removeContent(kind, item.id));
+          if (window.confirm(L('حذف نهائي؟', 'Delete permanently?'))) run(() => col(kind).doc(item.id).delete());
         }, 'admin'));
       }
     }
@@ -480,7 +411,7 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
       actions.append(
         button(L('إخفاء المحتوى', 'Hide content'), () => setHidden(r.type, r.targetId, true)),
         button(L('حذف المحتوى', 'Delete content'), () => {
-          if (window.confirm(L('حذف نهائي؟', 'Delete permanently?'))) run(async () => { await removeContent(r.type, r.targetId); await dismiss(); });
+          if (window.confirm(L('حذف نهائي؟', 'Delete permanently?'))) run(async () => { await col(r.type).doc(r.targetId).delete(); await dismiss(); });
         }),
         button(L('تعليق الحساب', 'Suspend user'), () => moderate(r.targetOwnerId, 'suspended')),
         button(L('حظر الحساب', 'Ban user'), () => moderate(r.targetOwnerId, 'banned')),
@@ -535,6 +466,5 @@ export function createSocial({ state, byId, switchTab, renderAll, onBanned, onTa
     .social-note{font-size:12px;opacity:.7;margin:4px 0}`;
   document.head.append(style);
 
-  return { start, stop, sync, visible, decorate, canWrite, renderProfileExtras, publishProfile, notify, follow,
-    isFollowing: (id) => data.following.has(id), isBlocked: (id) => data.blocked.has(id) };
+  return { start, stop, sync, visible, decorate, canWrite, renderProfileExtras };
 }
