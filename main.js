@@ -1,5 +1,4 @@
 import { createSocial } from './social.js';
-import { createMedia, extractTags } from './media.js';
 import { bindAccountAuth } from './account-auth.js';
 import { authErrorKey, initializeFirebase, keepAuthSession, signOut } from './firebase-auth.js';
 import { bindEmailAuth, showView, usedPassword } from './auth.js';
@@ -77,9 +76,6 @@ const t = (key, values) => {
 
 const byId = (id) => document.getElementById(id);
 let social;
-let media;
-let postsFilter = null;
-let postsUnsubscribe = null;
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 function showToast(key, values) {
@@ -128,8 +124,6 @@ function updateAuthGates() {
 }
 
 function stopSubscriptions() {
-  postsUnsubscribe?.();
-  postsUnsubscribe = null;
   state.unsubscribers.forEach((unsubscribe) => {
     try { unsubscribe(); } catch { /* A closed listener needs no recovery. */ }
   });
@@ -321,31 +315,9 @@ function listenToCollection(kind, queryBuilder = (collection) => collection.orde
   state.unsubscribers.push(unsubscribe);
 }
 
-// المنشورات: الأحدث، أو نتائج هاشتاق أو مستخدم
-function listenToPosts() {
-  postsUnsubscribe?.();
-  const posts = state.db.collection('posts');
-  const query = postsFilter
-    ? posts.where(postsFilter.field, postsFilter.op, postsFilter.value).limit(100)
-    : posts.orderBy('createdAt', 'desc').limit(50);
-  postsUnsubscribe = query.onSnapshot((snapshot) => {
-    state.posts = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
-      .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-    renderAll();
-  }, (error) => {
-    console.error('Could not load posts:', error);
-    showToast('errors.load');
-  });
-}
-
-function setPostsFilter(filter) {
-  postsFilter = filter;
-  if (state.user) listenToPosts();
-}
-
 function subscribeToData() {
   stopSubscriptions();
-  listenToPosts();
+  listenToCollection('posts');
   listenToCollection('articles');
   listenToCollection('videos');
   listenToCollection('logs', (collection) => collection.where('ownerId', '==', state.user.uid).limit(100));
@@ -382,8 +354,6 @@ function hasCompletedAccount(user) {
 }
 
 function closeWorkspace(view) {
-  postsFilter = null;
-  media.stop();
   social.stop();
   switchTab('posts'); // ليبدأ الدخول التالي من الصفحة الرئيسية
   stopSubscriptions();
@@ -434,7 +404,7 @@ async function handleAuthState(user) {
   enterApplication();
 }
 
-function enterApplication() { if (!state.user) return; setWorkspaceAccess(true); updateAuthGates(); subscribeToData(); social.start(); media.start(); renderProfile(); renderAll(); }
+function enterApplication() { if (!state.user) return; setWorkspaceAccess(true); updateAuthGates(); subscribeToData(); social.start(); renderProfile(); renderAll(); }
 
 async function createDocument(kind, data, successKey) {
   if (!requireAuthentication() || !social.canWrite()) return false;
@@ -458,25 +428,11 @@ async function createDocument(kind, data, successKey) {
 async function submitPost(event) {
   event.preventDefault();
   const input = byId('postInput');
-  const text = input?.value.trim() || '';
-  const file = media.takePostFile();
-  if (!text && !file) return showToast('errors.requiredPost');
-  if (!social.canWrite()) return;
-  const button = event.target.querySelector('[type="submit"]');
-  if (button) button.disabled = true;
-  try {
-    const attachment = file ? await media.upload(file) : {};
-    if (await createDocument('posts', { text, tags: extractTags(text), ...attachment }, 'success.post')) {
-      input.value = '';
-      media.clearPostFile();
-      updateCounter();
-    } else {
-      await media.removeFile(attachment.mediaPath);
-    }
-  } catch (error) {
-    media.report(error);
-  } finally {
-    if (button) button.disabled = false;
+  const text = input?.value.trim();
+  if (!text) return showToast('errors.requiredPost');
+  if (await createDocument('posts', { text }, 'success.post')) {
+    input.value = '';
+    updateCounter();
   }
 }
 
@@ -518,7 +474,6 @@ async function handleFeedAction(event) {
   if (!window.confirm(window.miniappI18n?.lang === 'en' ? 'Delete?' : 'حذف نهائي؟')) return;
   try {
     await state.db.collection(kind).doc(id).delete();
-    await media.removeFile(item.mediaPath);
     showToast('success.deleted');
   } catch (error) {
     console.error(`Could not delete ${kind}:`, error);
@@ -581,7 +536,6 @@ async function submitProfile(event) {
     state.profile = { ...state.profile, ...nextProfile };
     renderProfile();
     renderAll();
-    social.publishProfile();
     showToast('success.profile');
   } catch (error) {
     console.error('Could not save profile:', error);
@@ -727,14 +681,12 @@ function refreshLanguage() {
 
 function bindEvents() {
   social = createSocial({
-    state, byId, switchTab, renderAll,
-    onTag: (tag) => media.openTag(tag),
+    state, byId, showToast, switchTab, renderAll,
     onBanned: async () => {
       await signOut(state, showToast);
       window.alert(window.miniappI18n?.lang === 'en' ? 'Your account is banned.' : 'تم حظر حسابك.');
     }
   });
-  media = createMedia({ state, byId, social, createDocument, setPostsFilter, switchTab, stopCamera });
   window.addEventListener('langchange', refreshLanguage);
   document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   byId('openProfileButton')?.addEventListener('click', () => switchTab('profile'));
