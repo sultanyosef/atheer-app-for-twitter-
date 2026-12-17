@@ -1,5 +1,4 @@
 (function () {
-  // بريد المدير الذي ستظهر له لوحة الإدارة المخفية وتصله نسخ البلاغات
   const ADMIN_EMAIL = 'sula62011@gmail.com';
   const ADMIN_RECEIVE_EMAIL = 'sula62011@gmail.com';
 
@@ -7,8 +6,11 @@
   const auth = () => window.firebase?.auth?.();
 
   const LIKES_KEY = 'atheer_likes';
+  const RETWEETS_KEY = 'atheer_retweets';
   const FOLLOWS_KEY = 'atheer_follows';
-  const BLOCKED_KEY = 'atheer_blocked_users';
+  const BLOCKED_USERS_KEY = 'atheer_blocked_users';
+  const BLOCKED_POSTS_KEY = 'atheer_blocked_posts';
+  const BLOCKED_COMMENTS_KEY = 'atheer_blocked_comments';
 
   let currentReportTarget = null;
 
@@ -38,10 +40,11 @@
     }
   }
 
+  // --- المستخدمون المحظورون من قِبل المستخدم ---
   function renderBlockedUsersList() {
     const container = document.getElementById('blockedUsersList');
     if (!container) return;
-    const blocked = getStore(BLOCKED_KEY);
+    const blocked = getStore(BLOCKED_USERS_KEY);
 
     if (!blocked.length) {
       container.innerHTML = '<p class="helper-text">لا يوجد مستخدمون محظورون حالياً.</p>';
@@ -62,8 +65,10 @@
     container.querySelectorAll('[data-unblock-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-unblock-id');
-        const updated = getStore(BLOCKED_KEY).filter((u) => u.id !== id);
-        setStore(BLOCKED_KEY, updated);
+        setStore(
+          BLOCKED_USERS_KEY,
+          getStore(BLOCKED_USERS_KEY).filter((u) => u.id !== id)
+        );
         renderBlockedUsersList();
         applyAllFeeds();
         toast('تم إلغاء حظر المستخدم.');
@@ -71,12 +76,12 @@
     });
   }
 
-  function blockUser(userId, userName) {
+  function blockUserByUser(userId, userName) {
     if (!userId) return;
-    const list = getStore(BLOCKED_KEY);
+    const list = getStore(BLOCKED_USERS_KEY);
     if (!list.some((u) => u.id === userId)) {
       list.push({ id: userId, name: userName || userId, blockedAt: Date.now() });
-      setStore(BLOCKED_KEY, list);
+      setStore(BLOCKED_USERS_KEY, list);
     }
 
     const uid = auth()?.currentUser?.uid;
@@ -95,10 +100,11 @@
 
     renderBlockedUsersList();
     applyAllFeeds();
-    toast('تم حظر المستخدم وإخفاء جميع محتوياته.');
+    toast('تم حظر المستخدم وإخفاء محتواه.');
   }
 
-  function attachSocialBar(card, index, feedType) {
+  // --- إجراءات المستخدم: متابعة، إعجاب (لايك)، رتويت، إبلاغ، حظر ---
+  function attachUserBar(card, index, feedType) {
     const itemId = card.dataset.id || `${feedType}_${index}`;
     const authorId =
       card.dataset.authorId ||
@@ -108,105 +114,31 @@
     const authorName =
       (card.querySelector('strong, h3, h4, .author-name')?.textContent || '').trim() || 'مستخدم';
 
-    if (getStore(BLOCKED_KEY).some((u) => u.id === authorId)) {
+    // إخفاء التغريدة/المنشور إذا حظرته الإدارة
+    if (getStore(BLOCKED_POSTS_KEY).includes(itemId)) {
       card.style.display = 'none';
       return;
-    } else {
-      card.style.display = '';
     }
 
-    if (card.querySelector('.social-actions-bar')) return;
+    // إخفاء محتوى المستخدم إذا حظره المستخدم الحالي
+    if (getStore(BLOCKED_USERS_KEY).some((u) => u.id === authorId)) {
+      card.style.display = 'none';
+      return;
+    }
+
+    card.style.display = '';
+    if (card.querySelector('.user-social-bar')) return;
 
     const isLiked = getStore(LIKES_KEY).includes(itemId);
+    const isRetweeted = getStore(RETWEETS_KEY).includes(itemId);
     const isFollowing = getStore(FOLLOWS_KEY).includes(authorId);
 
     const bar = document.createElement('div');
-    bar.className = 'social-actions-bar';
+    bar.className = 'user-social-bar';
     bar.style.cssText =
       'display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;';
 
-    const likeBtn = document.createElement('button');
-    likeBtn.type = 'button';
-    likeBtn.className = 'text-button';
-    likeBtn.textContent = isLiked ? '❤️ أعجبني' : '🤍 إعجاب';
-    likeBtn.addEventListener('click', () => {
-      let arr = getStore(LIKES_KEY);
-      const uid = auth()?.currentUser?.uid;
-      if (arr.includes(itemId)) {
-        arr = arr.filter((x) => x !== itemId);
-        likeBtn.textContent = '🤍 إعجاب';
-        if (db() && uid) {
-          db().collection('likes').doc(`${itemId}_${uid}`).delete().catch(() => {});
-        }
-      } else {
-        arr.push(itemId);
-        likeBtn.textContent = '❤️ أعجبني';
-        if (db() && uid) {
-          db()
-            .collection('likes')
-            .doc(`${itemId}_${uid}`)
-            .set({
-              itemId,
-              feedType,
-              userId: uid,
-              createdAt: new Date().toISOString()
-            })
-            .catch(() => {});
-        }
-      }
-      setStore(LIKES_KEY, arr);
-    });
-
-    const commentBtn = document.createElement('button');
-    commentBtn.type = 'button';
-    commentBtn.className = 'text-button';
-    commentBtn.textContent = '💬 تعليق';
-
-    const commentsWrap = document.createElement('div');
-    commentsWrap.hidden = true;
-    commentsWrap.style.cssText = 'width:100%;margin-top:8px;display:grid;gap:6px;';
-    commentsWrap.innerHTML = `
-      <div class="comments-list" style="display:grid;gap:4px;font-size:13px;"></div>
-      <form class="comment-form" style="display:flex;gap:6px;">
-        <input type="text" placeholder="اكتب تعليقاً..." required maxlength="250" style="flex:1;padding:7px 10px;border-radius:8px;background:#07131b;color:#fff;border:1px solid rgba(255,255,255,0.2);">
-        <button type="submit" class="primary-button" style="padding:6px 12px;font-size:12px;">إرسال</button>
-      </form>
-    `;
-
-    commentBtn.addEventListener('click', () => {
-      commentsWrap.hidden = !commentsWrap.hidden;
-    });
-
-    commentsWrap.querySelector('.comment-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = e.target.querySelector('input');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const listEl = commentsWrap.querySelector('.comments-list');
-      const row = document.createElement('div');
-      row.style.cssText = 'padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.05);';
-      row.textContent = text;
-      listEl.appendChild(row);
-      input.value = '';
-
-      const uid = auth()?.currentUser?.uid;
-      if (db() && uid) {
-        try {
-          await db().collection('comments').add({
-            itemId,
-            feedType,
-            text,
-            authorId: uid,
-            createdAt: new Date().toISOString()
-          });
-        } catch (err) {
-          console.error('Comment error:', err);
-        }
-      }
-      toast('تم إضافة تعليقك.');
-    });
-
+    // 1. متابعة
     const followBtn = document.createElement('button');
     followBtn.type = 'button';
     followBtn.className = 'text-button';
@@ -218,9 +150,7 @@
         arr = arr.filter((x) => x !== authorId);
         followBtn.textContent = '➕ متابعة';
         toast('تم إلغاء المتابعة.');
-        if (db() && uid) {
-          db().collection('follows').doc(`${uid}_${authorId}`).delete().catch(() => {});
-        }
+        if (db() && uid) db().collection('follows').doc(`${uid}_${authorId}`).delete().catch(() => {});
       } else {
         arr.push(authorId);
         followBtn.textContent = '✅ متابَع';
@@ -229,17 +159,68 @@
           db()
             .collection('follows')
             .doc(`${uid}_${authorId}`)
-            .set({
-              followerId: uid,
-              targetId: authorId,
-              createdAt: new Date().toISOString()
-            })
+            .set({ followerId: uid, targetId: authorId, createdAt: new Date().toISOString() })
             .catch(() => {});
         }
       }
       setStore(FOLLOWS_KEY, arr);
     });
 
+    // 2. إعجاب (لايك)
+    const likeBtn = document.createElement('button');
+    likeBtn.type = 'button';
+    likeBtn.className = 'text-button';
+    likeBtn.textContent = isLiked ? '❤️ أعجبني' : '🤍 إعجاب';
+    likeBtn.addEventListener('click', () => {
+      let arr = getStore(LIKES_KEY);
+      const uid = auth()?.currentUser?.uid;
+      if (arr.includes(itemId)) {
+        arr = arr.filter((x) => x !== itemId);
+        likeBtn.textContent = '🤍 إعجاب';
+        if (db() && uid) db().collection('likes').doc(`${itemId}_${uid}`).delete().catch(() => {});
+      } else {
+        arr.push(itemId);
+        likeBtn.textContent = '❤️ أعجبني';
+        if (db() && uid) {
+          db()
+            .collection('likes')
+            .doc(`${itemId}_${uid}`)
+            .set({ itemId, feedType, userId: uid, createdAt: new Date().toISOString() })
+            .catch(() => {});
+        }
+      }
+      setStore(LIKES_KEY, arr);
+    });
+
+    // 3. رتويت
+    const retweetBtn = document.createElement('button');
+    retweetBtn.type = 'button';
+    retweetBtn.className = 'text-button';
+    retweetBtn.textContent = isRetweeted ? '🔁 تم الرتويت' : '🔁 رتويت';
+    retweetBtn.addEventListener('click', () => {
+      let arr = getStore(RETWEETS_KEY);
+      const uid = auth()?.currentUser?.uid;
+      if (arr.includes(itemId)) {
+        arr = arr.filter((x) => x !== itemId);
+        retweetBtn.textContent = '🔁 رتويت';
+        toast('تم التراجع عن الرتويت.');
+        if (db() && uid) db().collection('retweets').doc(`${itemId}_${uid}`).delete().catch(() => {});
+      } else {
+        arr.push(itemId);
+        retweetBtn.textContent = '🔁 تم الرتويت';
+        toast('تم إعادة نشر التغريدة.');
+        if (db() && uid) {
+          db()
+            .collection('retweets')
+            .doc(`${itemId}_${uid}`)
+            .set({ itemId, feedType, userId: uid, createdAt: new Date().toISOString() })
+            .catch(() => {});
+        }
+      }
+      setStore(RETWEETS_KEY, arr);
+    });
+
+    // 4. إبلاغ
     const reportBtn = document.createElement('button');
     reportBtn.type = 'button';
     reportBtn.className = 'text-button';
@@ -254,24 +235,33 @@
       };
       window.__atheerReportTarget = currentReportTarget;
       const dialog = document.getElementById('reportDialog');
-      if (dialog && typeof dialog.showModal === 'function') {
-        dialog.showModal();
-      }
+      if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
     });
 
+    // 5. حظر المستخدم
     const blockBtn = document.createElement('button');
     blockBtn.type = 'button';
     blockBtn.className = 'text-button';
     blockBtn.style.color = '#ff8b8b';
     blockBtn.textContent = '🚫 حظر';
     blockBtn.addEventListener('click', () => {
-      if (confirm(`هل تريد حظر "${authorName}" وإخفاء جميع محتوياته؟`)) {
-        blockUser(authorId, authorName);
+      if (confirm(`هل تريد حظر "${authorName}" وإخفاء محتواه؟`)) {
+        blockUserByUser(authorId, authorName);
       }
     });
 
-    bar.append(likeBtn, commentBtn, followBtn, reportBtn, blockBtn, commentsWrap);
+    bar.append(followBtn, likeBtn, retweetBtn, reportBtn, blockBtn);
     card.appendChild(bar);
+  }
+
+  function applyBlockedComments() {
+    const blockedComments = new Set(getStore(BLOCKED_COMMENTS_KEY));
+    if (!blockedComments.size) return;
+    document.querySelectorAll('[data-comment-id]').forEach((el) => {
+      if (blockedComments.has(el.getAttribute('data-comment-id'))) {
+        el.style.display = 'none';
+      }
+    });
   }
 
   function applyAllFeeds() {
@@ -282,16 +272,16 @@
     ].forEach(({ id, type }) => {
       const el = document.getElementById(id);
       if (!el) return;
-      Array.from(el.children).forEach((card, i) => attachSocialBar(card, i, type));
+      Array.from(el.children).forEach((card, i) => attachUserBar(card, i, type));
     });
+    applyBlockedComments();
   }
 
+  // --- إرسال البلاغ إلى الإدارة (Firestore) والبريد الإلكتروني ---
   function initReportModal() {
     const cancelBtn = document.getElementById('cancelReportBtn');
     const dialog = document.getElementById('reportDialog');
-    if (cancelBtn && dialog) {
-      cancelBtn.addEventListener('click', () => dialog.close());
-    }
+    if (cancelBtn && dialog) cancelBtn.addEventListener('click', () => dialog.close());
 
     const reportForm = document.getElementById('reportForm');
     if (!reportForm) return;
@@ -316,9 +306,7 @@
       };
 
       try {
-        if (db()) {
-          await db().collection('reports').add(reportPayload);
-        }
+        if (db()) await db().collection('reports').add(reportPayload);
       } catch (err) {
         console.error('Firestore report error:', err);
       }
@@ -326,14 +314,11 @@
       try {
         await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_RECEIVE_EMAIL)}`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            _subject: `بلاغ جديد في تطبيق أثير (${reason})`,
-            نوع_المحتوى: reportPayload.feedType,
+            _subject: `بلاغ جديد في أثير (${reason})`,
             المُبلّغ_عنه: `${reportPayload.authorName} (${reportPayload.authorId})`,
+            معرّف_المحتوى: reportPayload.itemId,
             سبب_البلاغ: reason,
             التفاصيل: details || 'لا توجد تفاصيل إضافية',
             المُبلّغ: `${reportPayload.reportedByEmail} (${reportPayload.reportedByUid})`,
@@ -347,9 +332,7 @@
       reportForm.reset();
       currentReportTarget = null;
       window.__atheerReportTarget = null;
-      if (dialog && typeof dialog.close === 'function') {
-        dialog.close();
-      }
+      if (dialog && typeof dialog.close === 'function') dialog.close();
       toast('تم إرسال البلاغ بنجاح إلى الإدارة.');
       if (auth()?.currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
         loadAdminReports();
@@ -357,9 +340,10 @@
     });
   }
 
+  // --- دوال قسم الإدارة المخفي (حظر/تعليق حساب + حظر تغريدة + حظر تعليق) ---
   async function setAccountStatus(status) {
     const target = document.getElementById('adminTargetUid')?.value.trim();
-    if (!target) return toast('أدخل معرّف المستخدم (UID) أولاً.');
+    if (!target) return toast('أدخل معرّف الحساب (UID) أولاً.');
     if (!db()) return toast('Firestore غير متصل.');
 
     try {
@@ -368,14 +352,66 @@
         .doc(target)
         .set({
           status,
-          updatedBy: auth()?.currentUser?.email || ADMIN_EMAIL,
+          updatedBy: ADMIN_EMAIL,
           updatedAt: new Date().toISOString()
         });
       toast(`تم تحديث حالة الحساب إلى: ${status}`);
     } catch (err) {
       console.error(err);
-      toast('تعذّر تحديث الحالة؛ تأكد من قواعد Firestore.');
+      toast('تعذّر تحديث حالة الحساب؛ تحقق من قواعد Firestore.');
     }
+  }
+
+  async function adminBlockPost() {
+    const postId = document.getElementById('adminBlockPostId')?.value.trim();
+    if (!postId) return toast('أدخل معرّف التغريدة أو المنشور أولاً.');
+
+    const list = getStore(BLOCKED_POSTS_KEY);
+    if (!list.includes(postId)) {
+      list.push(postId);
+      setStore(BLOCKED_POSTS_KEY, list);
+    }
+
+    if (db()) {
+      try {
+        await db()
+          .collection('blocked_posts')
+          .doc(postId)
+          .set({ postId, blockedBy: ADMIN_EMAIL, blockedAt: new Date().toISOString() });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('adminBlockPostId').value = '';
+    applyAllFeeds();
+    toast('تم حظر التغريدة/المنشور.');
+  }
+
+  async function adminBlockComment() {
+    const commentId = document.getElementById('adminBlockCommentId')?.value.trim();
+    if (!commentId) return toast('أدخل معرّف التعليق أولاً.');
+
+    const list = getStore(BLOCKED_COMMENTS_KEY);
+    if (!list.includes(commentId)) {
+      list.push(commentId);
+      setStore(BLOCKED_COMMENTS_KEY, list);
+    }
+
+    if (db()) {
+      try {
+        await db()
+          .collection('blocked_comments')
+          .doc(commentId)
+          .set({ commentId, blockedBy: ADMIN_EMAIL, blockedAt: new Date().toISOString() });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('adminBlockCommentId').value = '';
+    applyBlockedComments();
+    toast('تم حظر التعليق.');
   }
 
   async function loadAdminReports() {
@@ -397,7 +433,8 @@
           'padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px;display:grid;gap:4px;';
         row.innerHTML = `
           <strong>السبب: ${d.reason || '—'}</strong>
-          <span>المُبلّغ عنه: ${d.authorName || '—'} (${d.authorId || '—'})</span>
+          <span>الحساب: ${d.authorName || '—'} (${d.authorId || '—'})</span>
+          <span>معرّف المحتوى: ${d.itemId || '—'}</span>
           <span>التفاصيل: ${d.details || 'لا توجد'}</span>
           <button type="button" class="secondary-button" style="justify-self:start;padding:4px 10px;font-size:12px;">إغلاق البلاغ</button>
         `;
@@ -456,13 +493,13 @@
 
     ['postsFeed', 'articlesFeed', 'videosFeed'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        new MutationObserver(applyAllFeeds).observe(el, { childList: true });
-      }
+      if (el) new MutationObserver(applyAllFeeds).observe(el, { childList: true });
     });
 
     document.getElementById('adminSuspendBtn')?.addEventListener('click', () => setAccountStatus('suspended'));
     document.getElementById('adminBanBtn')?.addEventListener('click', () => setAccountStatus('banned'));
     document.getElementById('adminActivateBtn')?.addEventListener('click', () => setAccountStatus('active'));
+    document.getElementById('adminBlockPostBtn')?.addEventListener('click', adminBlockPost);
+    document.getElementById('adminBlockCommentBtn')?.addEventListener('click', adminBlockComment);
   });
 })();
