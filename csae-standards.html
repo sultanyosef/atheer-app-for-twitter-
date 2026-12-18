@@ -1,67 +1,64 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSAE Standards</title>
-  <style>
-    body { font-family: Tahoma, Arial, sans-serif; line-height: 1.8; max-width: 820px; margin: 40px auto; padding: 0 20px; color: #1f2937; }
-    .lang-btn { background: #111827; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-bottom: 20px; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معايير سلامة الأطفال (CSAE) — أثير</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07131b;color:#e8f1f5;font-family:Tajawal,sans-serif;line-height:1.8}
+main{max-width:680px;margin:auto;padding:24px 16px}a{color:#5eead4}h1{line-height:1.4}
+header{display:flex;justify-content:space-between;align-items:center}
+button,input,textarea{font:inherit;border-radius:10px;border:1px solid #29414f;padding:10px 14px;background:#0f2430;color:inherit}
+button{cursor:pointer}button.send{background:#5eead4;color:#07131b;border:0;font-weight:700}
+form{display:grid;gap:10px}input,textarea{width:100%}[hidden]{display:none!important}
+</style>
 </head>
 <body>
+<main>
+<header>
+  <a href="index.html"><span data-only="ar">→ أثير</span><span data-only="en" hidden>← Atheer</span></a>
+  <button type="button" data-lang-toggle>English</button>
+</header>
 
-  <button class="lang-btn" onclick="toggleLang()" id="btn">English</button>
+<div data-only="ar">
+  <h1>معايير مكافحة الاعتداء الجنسي على الأطفال واستغلالهم (CSAE)</h1>
+  <p>آخر تحديث: 18 ديسمبر 2026</p>
+  <p>يلتزم تطبيق <strong>أثير</strong> بحماية الأطفال والقُصّر، ولا يتسامح مطلقاً مع أي شكل من أشكال الاعتداء الجنسي على الأطفال أو استغلالهم (CSAE) أو مواد الاعتداء الجنسي على الأطفال (CSAM).</p>
 
-  <!-- المحتوى العربي -->
-  <div id="ar">
-    <h1>معايير مكافحة الاعتداء الجنسي على الأطفال واستغلالهم (CSAE)</h1>
-    <p>يلتزم تطبيق <strong>أثير</strong> بحماية الأطفال والقُصّر، ولا يتسامح مطلقاً مع أي شكل من أشكال الاعتداء الجنسي على الأطفال أو استغلالهم (CSAE) أو مواد الاعتداء الجنسي على الأطفال (CSAM).</p>
-    <h2>السلوك والمحتوى المحظور</h2>
-    <ul>
-      <li>يُحظر إنشاء أو نشر أو مشاركة أو طلب أي مواد تتعلق باستغلال أو إيذاء الأطفال جنسياً (CSAM).</li>
-      <li>يُمنع أي سلوك يهدف إلى استدراج القُصّر أو ابتزازهم أو تعريضهم للخطر.</li>
-    </ul>
-    <h2>التواصل والإبلاغ</h2>
-    <p>للبلاغات والاستفسارات: <a href="mailto:sula62011@gmail.com">sula62011@gmail.com</a></p>
-  </div>
+  <h2>السلوك والمحتوى المحظور</h2>
+  <ul>
+    <li>يُحظر تماماً إنشاء أو نشر أو مشاركة أو طلب أي مواد تتعلق باستغلال أو إيذاء الأطفال جنسياً (CSAM).</li>
+    <li>يُمنع أي سلوك يهدف إلى استدراج القُصّر أو ابتزازهم أو تعريضهم للخطر أو استغلالهم بأي صورة.</li>
+    <li>نلتزم بالقوانين والأنظمة المعمول بها لحماية الأطفال والإبلاغ عن الانتهاكات للجهات المختصة عند الاقتضاء.</li>
+  </ul>
 
-  <!-- المحتوى الإنجليزي -->
-  <div id="en" class="hidden" dir="ltr">
-    <h1>Child Sexual Abuse and Exploitation (CSAE) Standards</h1>
-    <p><strong>Atheer</strong> is committed to protecting children and minors and has zero tolerance for Child Sexual Abuse and Exploitation (CSAE) or Child Sexual Abuse Material (CSAM).</p>
-    <h2>Prohibited Content and Behavior</h2>
-    <ul>
-      <li>Creating, publishing, sharing, or requesting any Child Sexual Abuse Material (CSAM) is strictly prohibited.</li>
-      <li>Any behavior aimed at grooming, extorting, or endangering minors is strictly forbidden.</li>
-    </ul>
-    <h2>Contact & Reporting</h2>
-    <p>For reports or inquiries: <a href="mailto:sula62011@gmail.com">sula62011@gmail.com</a></p>
-  </div>
+  <h2>الإبلاغ والاستجابة للانتهاكات</h2>
+  <p>يمكن للمستخدمين الإبلاغ عن أي محتوى أو سلوك مخالف من داخل التطبيق أو عبر صفحة <a href="contact.html">اتصل بنا</a>. يتم مراجعة البلاغات الجسيمة بسرعة، بما في ذلك إزالة المحتوى المخالف وإيقاف الحسابات المسيئة.</p>
 
-  <script>
-    function toggleLang() {
-      const ar = document.getElementById('ar');
-      const en = document.getElementById('en');
-      const btn = document.getElementById('btn');
-      const isArabic = !ar.classList.contains('hidden');
+  <h2>جهة الاتصال لسلامة الأطفال</h2>
+  <p>للاستفسارات أو البلاغات المتعلقة بسلامة الأطفال ومنع مواد CSAM والامتثال للسياسات في تطبيق <strong>أثير</strong>، يمكن التواصل عبر البريد الإلكتروني: <a href="mailto:sula62011@gmail.com">sula62011@gmail.com</a></p>
+</div>
 
-      if (isArabic) {
-        ar.classList.add('hidden');
-        en.classList.remove('hidden');
-        document.documentElement.lang = 'en';
-        document.documentElement.dir = 'ltr';
-        btn.textContent = 'العربية';
-      } else {
-        en.classList.add('hidden');
-        ar.classList.remove('hidden');
-        document.documentElement.lang = 'ar';
-        document.documentElement.dir = 'rtl';
-        btn.textContent = 'English';
-      }
-    }
-  </script>
+<div data-only="en" hidden>
+  <h1>Child Sexual Abuse and Exploitation (CSAE) Standards</h1>
+  <p>Last updated: 18 December 2026</p>
+  <p><strong>Atheer</strong> is committed to protecting children and minors and has zero tolerance for Child Sexual Abuse and Exploitation (CSAE) or Child Sexual Abuse Material (CSAM).</p>
 
+  <h2>Prohibited Content and Behavior</h2>
+  <ul>
+    <li>Creating, publishing, sharing, or requesting any Child Sexual Abuse Material (CSAM) is strictly prohibited.</li>
+    <li>Any behavior aimed at grooming, extorting, or endangering minors is strictly forbidden.</li>
+    <li>We comply with applicable child safety laws and report violations to the relevant authorities when necessary.</li>
+  </ul>
+
+  <h2>Reporting and Response</h2>
+  <p>Users can report any violating content or behavior from within the app or via <a href="contact.html">Contact us</a>. Serious reports are reviewed promptly, including removing violating content and suspending abusive accounts.</p>
+
+  <h2>Child Safety Contact</h2>
+  <p>For inquiries or reports regarding child safety, CSAM prevention, and policy compliance in <strong>Atheer</strong>, please contact: <a href="mailto:sula62011@gmail.com">sula62011@gmail.com</a></p>
+</div>
+</main>
+<script src="i18n.js"></script>
 </body>
 </html>
